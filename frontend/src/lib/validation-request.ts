@@ -88,5 +88,7 @@ export function validationResult(
     hypotheses: reply.hypotheses,
     gaps: reply.gaps ?? [],
     droppedQuotes: reply.droppedQuotes ?? 0,
+    droppedSentences: reply.droppedSentences ?? 0,
+    newClaims: reply.newClaims ?? [],
   };
 }

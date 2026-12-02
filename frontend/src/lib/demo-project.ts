@@ -206,6 +206,12 @@ export function demoProject(): DiligenceProject {
     quote,
     stance,
   });
+  const said = (iv: string, quote: string) => ({
+    interviewId: `iv-${iv}`,
+    turnId: interviews.find((i) => i.id === `iv-${iv}`)!.transcript.find((t) => t.text.includes(quote))!.id,
+    quote,
+  });
+  const s = (text: string, ...sources: string[]) => ({ text, sources });
   project.thesisValidation = {
     at: VALIDATED_AT,
     model: "sample data",
@@ -214,7 +220,11 @@ export function demoProject(): DiligenceProject {
     overall: {
       verdict: "Partially supported",
       summary:
-        "Clients are loyal and accept price increases, but vet staffing caps growth at about one clinic a year, and clinic prices have risen sharply.",
+        "Clients are loyal and accept price increases. Vet staffing caps growth at about one clinic a year, and clinic prices have risen sharply.",
+      sentences: [
+        s("Clients are loyal and accept price increases.", "h1", "h2"),
+        s("Vet staffing caps growth at about one clinic a year, and clinic prices have risen sharply.", "h3", "h4"),
+      ],
     },
     hypotheses: [
       {
@@ -222,6 +232,14 @@ export function demoProject(): DiligenceProject {
         assessment: "Supported",
         confidence: "medium",
         rationale: "A long-time client stays because she trusts her vet. Only one client so far.",
+        sentences: [
+          s(
+            "A long-time client stays because she trusts her vet.",
+            "Eight years now.",
+            "Dr. Chen knows my dog's whole history, and I trust her completely.",
+          ),
+          s("Only one client so far.", "Eight years now."),
+        ],
         evidence: [
           ev("e-mr-jennifer", "Eight years now.", "support"),
           ev("e-mr-jennifer", "Dr. Chen knows my dog's whole history, and I trust her completely.", "support"),
@@ -232,6 +250,13 @@ export function demoProject(): DiligenceProject {
         assessment: "Supported",
         confidence: "medium",
         rationale: "The client would pay more, and the former director saw no drop in visits after the last increase.",
+        sentences: [
+          s(
+            "The client would pay more, and the former director saw no drop in visits after the last increase.",
+            "I would pay more to keep seeing Dr. Chen.",
+            "Visits held steady after the last increase. We did not see clients leave.",
+          ),
+        ],
         evidence: [
           ev("e-mr-raj", "Visits held steady after the last increase. We did not see clients leave.", "support"),
           ev("e-mr-jennifer", "I would pay more to keep seeing Dr. Chen.", "support"),
@@ -243,6 +268,12 @@ export function demoProject(): DiligenceProject {
         assessment: "Contradicted",
         confidence: "high",
         rationale: "The former director says staffing allows one new clinic a year at most, not two.",
+        sentences: [
+          s(
+            "The former director says staffing allows one new clinic a year at most, not two.",
+            "We could open one clinic a year at most with the staff we have.",
+          ),
+        ],
         evidence: [
           ev("e-mr-raj", "We could open one clinic a year at most with the staff we have.", "contradict"),
           ev("e-mr-raj", "We lost four vets last year to corporate groups paying more.", "contradict"),
@@ -253,7 +284,15 @@ export function demoProject(): DiligenceProject {
         id: "h4",
         assessment: "Mixed Evidence",
         confidence: "low",
-        rationale: "Many owners want to sell, but prices have nearly doubled. The call ended before buyers were discussed.",
+        // "The call ended before buyers were discussed." cited no quote, so it was dropped (droppedSentences).
+        rationale: "Many owners want to sell, but prices have nearly doubled.",
+        sentences: [
+          s(
+            "Many owners want to sell, but prices have nearly doubled.",
+            "a third of independent owners are near retirement and open to talks.",
+            "Good clinics now sell for twelve to fifteen times EBITDA, up from eight a few years ago.",
+          ),
+        ],
         evidence: [
           ev("e-mr-claire", "a third of independent owners are near retirement and open to talks.", "support"),
           ev("e-mr-claire", "Good clinics now sell for twelve to fifteen times EBITDA, up from eight a few years ago.", "contradict"),
@@ -281,6 +320,22 @@ export function demoProject(): DiligenceProject {
       },
     ],
     droppedQuotes: 0,
+    droppedSentences: 1,
+    newClaims: [
+      {
+        claim: "Corporate groups are bidding up vet pay",
+        why: "Labour costs may rise across every clinic, not only limit new openings.",
+        evidence: [said("e-mr-raj", "We lost four vets last year to corporate groups paying more.")],
+      },
+      {
+        claim: "Clients are loyal to individual vets, not the brand",
+        why: "Key-person risk: a vet who leaves may take clients with them.",
+        evidence: [
+          said("e-mr-jennifer", "Dr. Chen knows my dog's whole history, and I trust her completely."),
+          said("e-mr-jennifer", "I would pay more to keep seeing Dr. Chen."),
+        ],
+      },
+    ],
   };
 
   const newVet = person(

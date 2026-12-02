@@ -104,12 +104,15 @@ export interface ThesisValidationResult {
   /** What it was computed from (thesis, hypotheses, completed transcripts); a change re-runs it. */
   inputKey: string;
   interviewCount: number;
-  overall: { verdict: string; summary: string };
+  /** sentences: the summary split into sentences, each with the claim ids it rests on. */
+  overall: { verdict: string; summary: string; sentences?: SourcedSentence[] };
   hypotheses: Array<{
     id: string;
     assessment: "Supported" | "Contradicted" | "Mixed Evidence" | "Insufficient Evidence";
     confidence: "high" | "medium" | "low";
     rationale: string;
+    /** The rationale, sentence by sentence, each with the quotes (below) it rests on. */
+    sentences?: SourcedSentence[];
     /** turnId: the transcript turn quoted (missing on results saved before it existed). */
     evidence: Array<{
       interviewId: string;
@@ -127,6 +130,24 @@ export interface ThesisValidationResult {
   }>;
   /** Quotes Claude returned that were not in the transcripts, so were left out. */
   droppedQuotes: number;
+  /** Sentences Claude wrote that cited no verified quote (or claim), so were left out. */
+  droppedSentences?: number;
+  /** Claims interviewees made that the thesis does not cover, each with verified quotes. */
+  newClaims?: NewClaim[];
+}
+
+/** One AI-written sentence and what it rests on: verbatim quotes, or claim ids for the overall summary. */
+export interface SourcedSentence {
+  text: string;
+  sources: string[];
+}
+
+/** Something interviewees said that the thesis does not claim, and the quotes it comes from. */
+export interface NewClaim {
+  claim: string;
+  /** Why it matters for the investment decision. */
+  why: string;
+  evidence: Array<{ interviewId: string; turnId: string; quote: string }>;
 }
 
 /** Claude's proposal for the next research round, ready to become the plan. */
@@ -151,6 +172,8 @@ export interface ReportDraft {
   basedOn: string;
   /** The team changed it by hand, so a rebuild would discard their edits. */
   edited?: boolean;
+  /** The sections it was built with (lib/report.ts REPORT_SECTIONS); unset = every section. */
+  sections?: string[];
 }
 
 export interface DiligenceProject {

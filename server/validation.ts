@@ -34,10 +34,13 @@ For each hypothesis, decide from the interview evidence alone:
 Rules:
 - Use only what interviewees said. Do not use outside knowledge about the company or market, and do not treat the interviewer's questions as evidence.
 - Calls are short, so be conservative. A lone customer's opinion is weak evidence; an expert's specific, first-hand statement is stronger. Say so in the rationale.
-- Quote interviewees VERBATIM: copy exact words from an interviewee turn of the cited interview (at most 25 words). Never paraphrase inside a quote.
+- Quote interviewees VERBATIM: copy exact words from an interviewee turn of the cited interview (at most 25 words). Never paraphrase inside a quote. Give each quote an id ("e1", "e2", … within the hypothesis).
 - confidence is "high", "medium" or "low" and reflects how much evidence there is and how good it is.
-- rationale: 1-3 plain sentences a partner can read in ten seconds; name what would change the assessment if evidence is thin.
-- overall.verdict is one of "Supported", "Partially supported", "Not supported", "Insufficient evidence"; overall.summary is 2-3 sentences on the thesis as a whole.
+- rationale: at most 2 short, plain sentences. EVERY sentence must cite the ids of the quotes it rests on. Write nothing you cannot cite: a sentence without a citation is deleted before anyone reads it. Less is more.
+- A hypothesis with no quotes is "Insufficient Evidence" with an empty rationale.
+- overall.verdict is one of "Supported", "Partially supported", "Not supported", "Insufficient evidence"; overall.summary is at most 2 sentences on the thesis as a whole, each citing the hypothesis ids it rests on.
+
+Then list new claims: up to 4 things interviewees stated that matter for the investment decision but that NO hypothesis covers (a new risk, driver or fact). Each needs at least one verbatim quote. Do not restate a hypothesis; return [] if there are none.
 
 Then list the research gaps: what this research has NOT yet established, consistent with your assessments above. Look for hypotheses with no or thin evidence, claims resting on a single interviewee or only on customers, contradictions between interviewees, and planned questions that went unanswered (the interviewer asked but got no real answer, or the call ended first). For each gap give:
 - hypothesis_id: the hypothesis it concerns, or null if it is about the thesis overall;
@@ -47,7 +50,7 @@ Then list the research gaps: what this research has NOT yet established, consist
 List at most 6 gaps, highest priority first. Do not invent gaps that the evidence already closes.
 
 Reply with JSON only, exactly this shape:
-{"overall":{"verdict":"...","summary":"..."},"hypotheses":[{"id":"...","assessment":"...","confidence":"...","rationale":"...","evidence":[{"interview_id":"...","quote":"...","stance":"support|contradict|neutral"}]}],"gaps":[{"hypothesis_id":"...","gap":"...","next_step":"...","priority":"high|medium|low"}]}
+{"overall":{"verdict":"...","summary":[{"text":"...","cites":["h1"]}]},"hypotheses":[{"id":"...","assessment":"...","confidence":"...","evidence":[{"id":"e1","interview_id":"...","quote":"...","stance":"support|contradict|neutral"}],"rationale":[{"text":"...","cites":["e1"]}]}],"gaps":[{"hypothesis_id":"...","gap":"...","next_step":"...","priority":"high|medium|low"}],"new_claims":[{"claim":"...","why":"...","evidence":[{"interview_id":"...","quote":"..."}]}]}
 Include every hypothesis id you were given, in the same order.`;
 
 interface Turn {
@@ -196,18 +199,44 @@ export async function validateThesis(body: ValidationBody) {
   const startedAt = Date.now();
   const user = buildUserMessage(String(body.company ?? ""), String(body.thesis ?? ""), hyps, ivs);
   const out = await chatJson(SYSTEM, user, { projectId: body.projectId, source: "Thesis validation" });
-  const raw = out.raw;
-  const model = out.model;
+  return { ...parseValidation(out.raw, hyps, ivs), model: out.model, ms: Date.now() - startedAt };
+}
+
+type Cited = Array<{ text?: unknown; cites?: unknown }>;
+
+/** Rationale sentences that cite at least one known source; the rest are counted as dropped. */
+function sourced(v: unknown, resolve: (cite: string) => string | undefined) {
+  let dropped = 0;
+  const sentences = (Array.isArray(v) ? (v as Cited) : typeof v === "string" && v.trim() ? [{ text: v }] : []).flatMap((s) => {
+    const text = typeof s?.text === "string" ? s.text.trim() : "";
+    const sources = [...new Set(strings(s?.cites).flatMap((c) => resolve(c) ?? []))];
+    if (!text) return [];
+    if (!sources.length) {
+      dropped++;
+      return [];
+    }
+    return [{ text, sources }];
+  });
+  return { sentences, dropped };
+}
+
+/**
+ * Claude's reply, checked: quotes must be verbatim from that interview's interviewee
+ * turns, and every rationale or summary sentence must cite a quote (or claim) that
+ * survived. Anything that fails is dropped and counted, never shown.
+ */
+export function parseValidation(raw: string, hyps: HypothesisIn[], ivs: InterviewIn[]) {
   const parsed = JSON.parse(raw) as {
-    overall?: { verdict?: string; summary?: string };
+    overall?: { verdict?: string; summary?: unknown };
     hypotheses?: Array<{
       id?: string;
       assessment?: string;
       confidence?: string;
-      rationale?: string;
-      evidence?: Array<{ interview_id?: string; quote?: string; stance?: string }>;
+      rationale?: unknown;
+      evidence?: Array<{ id?: string; interview_id?: string; quote?: string; stance?: string }>;
     }>;
     gaps?: Array<{ hypothesis_id?: string | null; gap?: string; next_step?: string; priority?: string }>;
+    new_claims?: Array<{ claim?: string; why?: string; evidence?: Array<{ interview_id?: string; quote?: string }> }>;
   };
 
   // Interviewee turns per interview, for checking quotes and naming the sentence quoted.
@@ -218,33 +247,64 @@ export async function validateThesis(body: ValidationBody) {
     ]),
   );
   let droppedQuotes = 0;
+  let droppedSentences = 0;
+  /** The quote with the turn it sits in, or null (counted) when it is not verbatim in one interviewee turn. */
+  const verify = (e: { interview_id?: string; quote?: string }) => {
+    const interviewId = String(e.interview_id ?? "");
+    const quote = String(e.quote ?? "").trim();
+    const words = norm(quote);
+    // A quote must sit inside one interviewee turn; one that spans two is dropped too.
+    const turn = words ? spoken.get(interviewId)?.find((t) => t.words.includes(words)) : undefined;
+    if (!quote || !turn) {
+      droppedQuotes++;
+      return null;
+    }
+    return { interviewId, turnId: turn.id ?? "", quote };
+  };
+
   const byId = new Map((parsed.hypotheses ?? []).map((h) => [String(h.id ?? ""), h]));
   const hypotheses = hyps.map((h) => {
     const got = byId.get(h.id);
-    const assessment = ASSESSMENTS.find((a) => a === got?.assessment) ?? "Insufficient Evidence";
+    const quoteOf = new Map<string, string>();
     const evidence = (got?.evidence ?? []).flatMap((e) => {
-      const interviewId = String(e.interview_id ?? "");
-      const quote = String(e.quote ?? "").trim();
-      const words = norm(quote);
-      // A quote must sit inside one interviewee turn; one that spans two is dropped too.
-      const turn = words ? spoken.get(interviewId)?.find((t) => t.words.includes(words)) : undefined;
-      if (!quote || !turn) {
-        droppedQuotes++;
-        return [];
-      }
-      const stance = e.stance === "support" || e.stance === "contradict" ? e.stance : "neutral";
-      return [{ interviewId, turnId: turn.id, quote, stance }];
+      const ok = verify(e);
+      if (!ok) return [];
+      if (e.id) quoteOf.set(String(e.id), ok.quote);
+      const stance: "support" | "contradict" | "neutral" =
+        e.stance === "support" || e.stance === "contradict" ? e.stance : "neutral";
+      return [{ ...ok, stance }];
     });
+    const { sentences, dropped } = sourced(got?.rationale, (c) => quoteOf.get(c));
+    droppedSentences += dropped;
+    // No verified quote: nothing can back an assessment, whatever Claude said.
+    const assessment = evidence.length
+      ? (ASSESSMENTS.find((a) => a === got?.assessment) ?? "Insufficient Evidence")
+      : "Insufficient Evidence";
+    const rationale = sentences.length
+      ? sentences.map((s) => s.text).join(" ")
+      : evidence.length
+        ? `${evidence.length} ${evidence.length === 1 ? "quote bears" : "quotes bear"} on this claim; see below.`
+        : "No interviewee statement in the completed interviews addresses this claim.";
     return {
       id: h.id,
       assessment,
-      confidence: got?.confidence === "high" || got?.confidence === "medium" ? got.confidence : "low",
-      rationale: String(got?.rationale ?? "No assessment returned for this hypothesis."),
+      confidence: evidence.length && (got?.confidence === "high" || got?.confidence === "medium") ? got.confidence : "low",
+      rationale,
+      sentences,
       evidence,
     };
   });
   const verdict = VERDICTS.find((v) => v === parsed.overall?.verdict) ?? "Insufficient evidence";
   const knownIds = new Set(hyps.map((h) => h.id));
+  const summary = sourced(parsed.overall?.summary, (c) => (knownIds.has(c) ? c : undefined));
+  droppedSentences += summary.dropped;
+  const newClaims = (parsed.new_claims ?? [])
+    .flatMap((c) => {
+      const claim = String(c.claim ?? "").trim();
+      const evidence = (c.evidence ?? []).flatMap((e) => verify(e) ?? []);
+      return claim && evidence.length ? [{ claim, why: String(c.why ?? "").trim(), evidence }] : [];
+    })
+    .slice(0, 4);
   const gaps = (parsed.gaps ?? [])
     .filter((g) => typeof g.gap === "string" && g.gap.trim())
     .slice(0, 6)
@@ -255,12 +315,12 @@ export async function validateThesis(body: ValidationBody) {
       priority: g.priority === "high" || g.priority === "medium" ? g.priority : "low",
     }));
   return {
-    model,
-    overall: { verdict, summary: String(parsed.overall?.summary ?? "") },
+    overall: { verdict, summary: summary.sentences.map((s) => s.text).join(" "), sentences: summary.sentences },
     hypotheses,
     gaps,
+    newClaims,
     droppedQuotes,
-    ms: Date.now() - startedAt,
+    droppedSentences,
   };
 }
 
@@ -281,6 +341,64 @@ export function registerValidationRoute(app: Express): void {
         model: MODEL,
         ms: Date.now() - startedAt,
       });
+    }
+  });
+}
+
+// --- Adjust the findings report on request ------------------------------------
+
+const ADJUST_SYSTEM = `You edit a private equity diligence findings report written in Markdown, following the team's instruction (e.g. shorter, for a different reader, reordered).
+
+Rules — the report's reliability depends on them:
+- Add NO new facts, numbers, names, claims or quotes. You may cut, reorder, merge, shorten and rephrase what is there.
+- Keep every quote you keep verbatim, inside its “curly quotes”, with its attribution.
+- Keep citation markers like [1, 2] or (H1, H3) attached to the sentence they belong to; drop a sentence rather than its markers.
+- Keep \`\`\`chart blocks exactly as they are, or remove them whole.
+- Keep it valid Markdown.
+
+Reply with JSON only: {"markdown":"..."}`;
+
+const quotesIn = (md: string) => [...md.matchAll(/“([^”]+)”/g)].map((m) => m[1]!);
+const chartsIn = (md: string) => [...md.matchAll(/```chart\n[\s\S]*?```/g)].map((m) => m[0]);
+
+/** What an adjusted report added that the original did not have: quotes and charts. Empty = safe. */
+export function inventedContent(before: string, after: string): string[] {
+  const had = norm(before);
+  const charts = new Set(chartsIn(before));
+  return [
+    ...quotesIn(after).filter((q) => !had.includes(norm(q))).map((q) => `quote “${q}”`),
+    ...chartsIn(after).filter((c) => !charts.has(c)).map(() => "a changed chart"),
+  ];
+}
+
+/**
+ * POST /api/report-adjust { projectId, markdown, instruction } -> { markdown, model }
+ * Refused (422) when the rewrite has a quote or chart the original did not.
+ */
+export function registerReportAdjustRoute(app: Express): void {
+  app.post("/api/report-adjust", async (req, res) => {
+    if (!process.env.ANTHROPIC_API_KEY?.trim()) return res.status(500).json({ error: "No ANTHROPIC_API_KEY in .env." });
+    const { projectId, markdown, instruction } = (req.body ?? {}) as Record<string, unknown>;
+    if (typeof markdown !== "string" || !markdown.trim() || typeof instruction !== "string" || !instruction.trim()) {
+      return res.status(400).json({ error: "Send the report and an instruction." });
+    }
+    try {
+      const out = await chatJson(ADJUST_SYSTEM, `Instruction: ${instruction.trim()}\n\nReport:\n\n${markdown}`, {
+        projectId: typeof projectId === "string" ? projectId : undefined,
+        source: "Report adjust",
+      });
+      const adjusted = (JSON.parse(out.raw) as { markdown?: unknown }).markdown;
+      if (typeof adjusted !== "string" || !adjusted.trim()) throw new Error("No report in the reply.");
+      const invented = inventedContent(markdown, adjusted);
+      if (invented.length) {
+        return res.status(422).json({
+          error: `The rewrite added content that is not in the report (${invented.slice(0, 3).join("; ")}), so it was not applied. Try again or rephrase the instruction.`,
+        });
+      }
+      return res.json({ markdown: adjusted.trim() + "\n", model: out.model });
+    } catch (err) {
+      console.error("report adjust error:", err);
+      return res.status(502).json({ error: err instanceof Error ? err.message : String(err) });
     }
   });
 }

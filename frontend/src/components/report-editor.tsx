@@ -5,17 +5,24 @@ import {
   Eye,
   FileDown,
   FileText,
+  ListChecks,
+  Loader2,
   PencilLine,
   RotateCcw,
+  Sparkles,
+  Undo2,
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Button, ConfirmDialog, Sheet, Textarea } from "@/components/ui-kit";
+import { Button, ConfirmDialog, Input, Select, Sheet, Textarea } from "@/components/ui-kit";
+import { apiUrl, readBackendJson } from "@/lib/backend";
 import { renderMarkdown } from "@/lib/markdown";
 import {
   downloadFile,
   newReportDraft,
   printReport,
+  REPORT_SECTIONS,
+  REPORT_TEMPLATES,
   reportBasis,
   reportDocument,
   reportFileName,
@@ -52,7 +59,7 @@ export function ExportReportButton({
  * at a time on a phone). Every edit is saved on the project, so the draft is
  * there next time; the formatted page is what "Export PDF" prints.
  */
-function ReportEditor({
+export function ReportEditor({
   project,
   update,
   onClose,
@@ -65,10 +72,20 @@ function ReportEditor({
   // The saved draft, unless the findings changed and nobody edited it: then a fresh one.
   const [draft, setDraft] = useState<ReportDraft>(() => {
     const saved = project.report;
-    return saved && (saved.basedOn === basis || saved.edited) ? saved : newReportDraft(project);
+    return saved && (saved.basedOn === basis || saved.edited)
+      ? saved
+      : newReportDraft(project, new Date(), saved?.sections);
   });
   const [view, setView] = useState<"edit" | "preview">("edit");
-  const [confirmRebuild, setConfirmRebuild] = useState(false);
+  /** Sections to rebuild with, waiting for the team to confirm losing their edits. */
+  const [confirmRebuild, setConfirmRebuild] = useState<readonly string[] | null>(null);
+  const sections = draft.sections ?? REPORT_SECTIONS.map(([id]) => id);
+  const template =
+    REPORT_TEMPLATES.find((t) => t.sections.join() === sections.join())?.id ?? "custom";
+  const [instruction, setInstruction] = useState("");
+  const [adjusting, setAdjusting] = useState(false);
+  const [adjustError, setAdjustError] = useState("");
+  const [undo, setUndo] = useState<ReportDraft | null>(null);
   const [copied, setCopied] = useState(false);
   const outdated = draft.basedOn !== basis;
   const title = reportTitle(project);
@@ -88,7 +105,33 @@ function ReportEditor({
     if (project.report !== draft) save(draft);
   }, [project.report, draft, save]);
 
-  const rebuild = () => save(newReportDraft(project));
+  const rebuild = (s: readonly string[] = sections) => save(newReportDraft(project, new Date(), s));
+  /** Rebuild with other sections, asking first if that would discard hand edits. */
+  const reformat = (s: readonly string[]) => (draft.edited ? setConfirmRebuild(s) : rebuild(s));
+  const toggle = (id: string) =>
+    reformat(REPORT_SECTIONS.map(([x]) => x).filter((x) => (x === id) !== sections.includes(x)));
+
+  const adjust = async () => {
+    if (!instruction.trim() || adjusting) return;
+    setAdjusting(true);
+    setAdjustError("");
+    try {
+      const res = await fetch(apiUrl("/api/report-adjust"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ projectId: project.id, markdown: draft.markdown, instruction }),
+      });
+      const body = await readBackendJson<{ markdown?: string; error?: string }>(res);
+      if (!res.ok || !body.markdown) throw new Error(body.error ?? `HTTP ${res.status}`);
+      setUndo(draft);
+      save({ ...draft, markdown: body.markdown, edited: true });
+      setInstruction("");
+    } catch (e) {
+      setAdjustError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setAdjusting(false);
+    }
+  };
 
   return (
     <Sheet open onClose={onClose} width="max-w-[1280px]">
@@ -103,7 +146,7 @@ function ReportEditor({
           variant="ghost"
           size="sm"
           title="Rebuild the report from the current findings"
-          onClick={() => (draft.edited ? setConfirmRebuild(true) : rebuild())}
+          onClick={() => reformat(sections)}
         >
           <RotateCcw /> Rebuild
         </Button>
@@ -141,10 +184,87 @@ function ReportEditor({
       {outdated && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-warning-soft px-4 py-2.5 text-sm text-warning md:px-5">
           <span>The findings have changed since this draft was written.</span>
-          <Button variant="secondary" size="sm" onClick={() => setConfirmRebuild(true)}>
+          <Button variant="secondary" size="sm" onClick={() => setConfirmRebuild(sections)}>
             <RotateCcw /> Rebuild from findings
           </Button>
         </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2 border-b px-4 py-2.5 text-sm md:px-5">
+        <label className="flex items-center gap-2">
+          <span className="text-muted-foreground">Format</span>
+          <Select
+            value={template}
+            onChange={(e) => {
+              const t = REPORT_TEMPLATES.find((x) => x.id === e.target.value);
+              if (t) reformat(t.sections);
+            }}
+          >
+            {REPORT_TEMPLATES.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+            {template === "custom" && <option value="custom">Custom</option>}
+          </Select>
+        </label>
+        <details className="relative">
+          <summary className="flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-md border border-input bg-card px-2.5">
+            <ListChecks className="size-4" /> Sections ({sections.length})
+          </summary>
+          <div className="absolute left-0 z-20 mt-1 w-64 space-y-1 rounded-md border bg-card p-2 shadow-lg">
+            {REPORT_SECTIONS.map(([id, label]) => (
+              <label
+                key={id}
+                className="flex items-center gap-2 rounded px-1.5 py-1 hover:bg-muted"
+              >
+                <input
+                  type="checkbox"
+                  checked={sections.includes(id)}
+                  onChange={() => toggle(id)}
+                />
+                {label}
+              </label>
+            ))}
+          </div>
+        </details>
+        <form
+          className="flex min-w-[16rem] flex-1 items-center gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void adjust();
+          }}
+        >
+          <Input
+            aria-label="How should Claude adjust the report?"
+            placeholder="Adjust with AI, e.g. “shorter, for an IC partner”"
+            value={instruction}
+            onChange={(e) => setInstruction(e.target.value)}
+            className="h-9 flex-1"
+          />
+          <Button type="submit" size="sm" disabled={adjusting || !instruction.trim()}>
+            {adjusting ? <Loader2 className="animate-spin" /> : <Sparkles />}
+            {adjusting ? "Adjusting…" : "Adjust"}
+          </Button>
+          {undo && !adjusting && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                save(undo);
+                setUndo(null);
+              }}
+            >
+              <Undo2 /> Undo
+            </Button>
+          )}
+        </form>
+      </div>
+      {adjustError && (
+        <p className="border-b px-4 py-2 text-sm text-destructive md:px-5">
+          Adjust failed: {adjustError}
+        </p>
       )}
 
       <div className="flex gap-1 border-b px-4 py-2 md:hidden" role="tablist">
@@ -191,9 +311,9 @@ function ReportEditor({
       </div>
 
       <ConfirmDialog
-        open={confirmRebuild}
-        onClose={() => setConfirmRebuild(false)}
-        onConfirm={rebuild}
+        open={!!confirmRebuild}
+        onClose={() => setConfirmRebuild(null)}
+        onConfirm={() => confirmRebuild && rebuild(confirmRebuild)}
         title="Rebuild the report?"
         description="It is written again from the current findings. Your edits to this draft are replaced."
         confirmLabel="Rebuild"

@@ -1,7 +1,8 @@
 import { expertOf } from "@/components/research";
 import { scorecardRows, type ScoreRow } from "@/components/scorecard";
+import { chartBlock, type BarChart } from "./chart";
 import { escapeHtml, renderMarkdown } from "./markdown";
-import { allHypotheses, roundsOf } from "./mock-service";
+import { allHypotheses, allInterviews, roundsOf } from "./mock-service";
 import { UPLOADED_TOPIC, type DiligenceProject, type ReportDraft } from "./types";
 import { completedInterviews } from "./validation-request";
 
@@ -23,12 +24,106 @@ const currentNextRound = (p: DiligenceProject) =>
 export const reportBasis = (p: DiligenceProject) =>
   `${p.thesisValidation?.at ?? ""}|${currentNextRound(p)?.at ?? ""}`;
 
-/** A new, unedited draft from the project's findings. */
-export const newReportDraft = (p: DiligenceProject, now = new Date()): ReportDraft => ({
-  markdown: buildReport(p, now),
+/** The report's sections, in order, and the preset formats built from them. */
+export const REPORT_SECTIONS = [
+  ["summary", "Executive summary"],
+  ["charts", "Charts"],
+  ["thesis", "Investment thesis"],
+  ["scorecard", "Claim scorecard"],
+  ["claims", "Findings by claim"],
+  ["newClaims", "New claims from interviews"],
+  ["gaps", "Research gaps"],
+  ["nextRound", "Recommended next round"],
+  ["interviews", "Appendix: interviews"],
+  ["method", "Methodology"],
+] as const;
+export type ReportSection = (typeof REPORT_SECTIONS)[number][0];
+const ALL = REPORT_SECTIONS.map(([id]) => id) as ReportSection[];
+export const REPORT_TEMPLATES: Array<{ id: string; name: string; sections: ReportSection[] }> = [
+  { id: "full", name: "Full findings", sections: ALL },
+  {
+    id: "brief",
+    name: "Executive brief",
+    sections: ["summary", "charts", "scorecard", "newClaims", "gaps"],
+  },
+  {
+    id: "ic",
+    name: "IC memo",
+    sections: ["summary", "thesis", "charts", "claims", "newClaims", "gaps", "method"],
+  },
+  {
+    id: "evidence",
+    name: "Evidence pack",
+    sections: ["scorecard", "claims", "newClaims", "interviews", "method"],
+  },
+];
+
+/** A new, unedited draft from the project's findings, with the chosen sections. */
+export const newReportDraft = (
+  p: DiligenceProject,
+  now = new Date(),
+  sections: readonly string[] = ALL,
+): ReportDraft => ({
+  markdown: buildReport(p, now, sections),
   at: now.toISOString(),
   basedOn: reportBasis(p),
+  sections: [...sections],
 });
+
+/** Evidence per claim, split by stance. */
+export const evidenceChart = (rows: ScoreRow[]): BarChart => ({
+  title: "Evidence by claim",
+  series: ["For", "Against", "Neutral"],
+  rows: rows.map((r) => ({
+    label: `${r.label} ${r.title}`,
+    values: (["support", "contradict", "neutral"] as const).map(
+      (s) => r.stances.filter((x) => x === s).length,
+    ),
+  })),
+});
+
+/** How many claims ended up in each assessment, as one bar. */
+export const assessmentChart = (rows: ScoreRow[]): BarChart => {
+  const n = (a: ScoreRow["assessment"]) => rows.filter((r) => r.assessment === a).length;
+  return {
+    title: "Claims by assessment",
+    series: ["Supported", "Contradicted", "Mixed", "Insufficient"],
+    rows: [
+      {
+        label: "All claims",
+        values: [
+          n("Supported"),
+          n("Contradicted"),
+          n("Mixed Evidence"),
+          rows.length - n("Supported") - n("Contradicted") - n("Mixed Evidence"),
+        ],
+      },
+    ],
+  };
+};
+
+/**
+ * A claim's rationale with the evidence numbers each sentence rests on, e.g.
+ * "Clients stay for their vet. [1, 2]". A sentence whose quotes are all gone
+ * (the contact was deleted) is left out; a rationale from before sentences
+ * were sourced is shown as written and marked.
+ */
+export function citedRationale(r: ScoreRow): string {
+  if (!r.sentences)
+    return r.rationale.trim() ? `${oneLine(r.rationale)} *(not source-checked)*` : "";
+  // No sentences: the rationale is the server's fixed, factual line (no quotes / see below).
+  if (!r.sentences.length) return oneLine(r.rationale);
+  return r.sentences
+    .flatMap((s) => {
+      const nums = [
+        ...new Set(
+          s.sources.map((q) => r.evidence.findIndex((e) => e.quote === q) + 1).filter((n) => n > 0),
+        ),
+      ];
+      return nums.length ? [`${oneLine(s.text)} [${nums.join(", ")}]`] : [];
+    })
+    .join(" ");
+}
 
 export const reportTitle = (p: DiligenceProject) =>
   `${p.company.trim() || "Untitled project"} — Diligence findings`;
@@ -74,7 +169,12 @@ function evidenceSummary(r: ScoreRow): string {
 
 const list = (rows: ScoreRow[]) => rows.map((r) => `${r.label} ${r.title}`).join("; ");
 
-export function buildReport(p: DiligenceProject, now = new Date()): string {
+export function buildReport(
+  p: DiligenceProject,
+  now = new Date(),
+  sections: readonly string[] = ALL,
+): string {
+  const on = (s: ReportSection) => sections.includes(s);
   const v = p.thesisValidation;
   const rows = scorecardRows(p);
   const ivs = completedInterviews(p);
@@ -100,36 +200,55 @@ export function buildReport(p: DiligenceProject, now = new Date()): string {
   const supported = rows.filter((r) => r.assessment === "Supported");
   const contradicted = rows.filter((r) => r.assessment === "Contradicted");
   const open = rows.filter((r) => r.assessment !== "Supported" && r.assessment !== "Contradicted");
-  add("## Executive summary");
-  if (v) {
-    add(`**Overall verdict: ${v.overall.verdict}.** ${oneLine(v.overall.summary)}`.trim());
-  } else {
-    add("The thesis has not been assessed against the interviews yet.");
-  }
-  add(
-    `Of the ${plural(rows.length, "claim")} in the thesis, ${supported.length} ${
-      supported.length === 1 ? "is" : "are"
-    } supported, ${contradicted.length} ${contradicted.length === 1 ? "is" : "are"} contradicted and ${
+  // Each summary sentence names the claims it rests on, e.g. "(H1, H3)".
+  const summary = v?.overall.sentences
+    ? v.overall.sentences
+        .map((s) => {
+          const labels = s.sources.flatMap((id) => rows.find((r) => r.id === id)?.label ?? []);
+          return labels.length ? `${oneLine(s.text)} (${labels.join(", ")})` : "";
+        })
+        .filter(Boolean)
+        .join(" ")
+    : oneLine(v?.overall.summary ?? "");
+  if (on("summary")) {
+    add("## Executive summary");
+    if (v) {
+      add(`**Overall verdict: ${v.overall.verdict}.** ${summary}`.trim());
+    } else {
+      add("The thesis has not been assessed against the interviews yet.");
+    }
+    add(
+      `Of the ${plural(rows.length, "claim")} in the thesis, ${supported.length} ${
+        supported.length === 1 ? "is" : "are"
+      } supported, ${contradicted.length} ${contradicted.length === 1 ? "is" : "are"} contradicted and ${
+        open.length
+      } ${open.length === 1 ? "remains" : "remain"} open.`,
+    );
+    const tally = [
+      supported.length ? `- **Supported:** ${list(supported)}` : "",
+      contradicted.length ? `- **Contradicted:** ${list(contradicted)}` : "",
       open.length
-    } ${open.length === 1 ? "remains" : "remain"} open.`,
-  );
-  const tally = [
-    supported.length ? `- **Supported:** ${list(supported)}` : "",
-    contradicted.length ? `- **Contradicted:** ${list(contradicted)}` : "",
-    open.length
-      ? `- **Open:** ${open.map((r) => `${r.label} ${r.title} (${assessmentOf(r).toLowerCase()})`).join("; ")}`
-      : "",
-  ].filter(Boolean);
-  if (tally.length) add(...tally);
+        ? `- **Open:** ${open.map((r) => `${r.label} ${r.title} (${assessmentOf(r).toLowerCase()})`).join("; ")}`
+        : "",
+    ].filter(Boolean);
+    if (tally.length) add(...tally);
+  }
+
+  // Charts (```chart blocks, drawn by lib/chart.ts in the preview and the PDF)
+  if (on("charts") && v && rows.length) {
+    add("## Charts");
+    add(chartBlock(assessmentChart(rows)));
+    add(chartBlock(evidenceChart(rows)));
+  }
 
   // Thesis
-  if (p.thesis.trim()) {
+  if (on("thesis") && p.thesis.trim()) {
     add("## Investment thesis");
     add(p.thesis.trim());
   }
 
   // Scorecard
-  if (rows.length) {
+  if (on("scorecard") && rows.length) {
     add("## Claim scorecard");
     add(
       "| | Claim | Assessment | Confidence | Quotes |",
@@ -143,24 +262,45 @@ export function buildReport(p: DiligenceProject, now = new Date()): string {
     );
   }
 
-  // Claim by claim
-  if (rows.length) add("## Findings by claim");
-  for (const r of rows) {
-    add(`### ${r.label}. ${oneLine(r.title)}`);
-    add(`**${assessmentOf(r)}**${r.confidence ? ` · ${r.confidence} confidence` : ""}`);
-    if (r.description.trim()) add(`*The claim:* ${oneLine(r.description)}`);
-    add(
-      r.assessment
-        ? r.rationale.trim() || "No rationale was given."
-        : "No completed interview has covered this claim yet.",
-    );
-    if (r.evidence.length) {
-      add("**Evidence**");
-      for (const e of r.evidence) {
-        const who = [`**${oneLine(e.who)}**`, e.role && oneLine(e.role)].filter(Boolean).join(", ");
-        add(`> “${oneLine(e.quote)}”`, ">", `> — ${who} · *${STANCE[e.stance]}*`);
+  // Claim by claim: every sentence carries the numbers of the quotes it rests on.
+  if (on("claims") && rows.length) {
+    add("## Findings by claim");
+    for (const r of rows) {
+      add(`### ${r.label}. ${oneLine(r.title)}`);
+      add(`**${assessmentOf(r)}**${r.confidence ? ` · ${r.confidence} confidence` : ""}`);
+      if (r.description.trim()) add(`*The claim:* ${oneLine(r.description)}`);
+      add(
+        r.assessment
+          ? citedRationale(r) || "No rationale was given."
+          : "No completed interview has covered this claim yet.",
+      );
+      if (r.evidence.length) {
+        add("**Evidence**");
+        r.evidence.forEach((e, k) => {
+          const who = [`**${oneLine(e.who)}**`, e.role && oneLine(e.role)]
+            .filter(Boolean)
+            .join(", ");
+          add(`> [${k + 1}] “${oneLine(e.quote)}”`, ">", `> — ${who} · *${STANCE[e.stance]}*`);
+        });
       }
     }
+  }
+
+  // Claims interviewees made that the thesis does not cover.
+  const newClaims = v?.newClaims ?? [];
+  if (on("newClaims") && newClaims.length) {
+    const ivList = allInterviews(p);
+    const whoSaid = (interviewId: string) => {
+      const iv = ivList.find((i) => i.id === interviewId);
+      return (iv && expertOf(p, iv.expertId)?.name) || "Interviewee";
+    };
+    add("## New claims from interviews");
+    add("Interviewees raised these points, which the thesis does not cover yet.");
+    newClaims.forEach((c, i) => {
+      add(`${i + 1}. **${oneLine(c.claim)}**${c.why ? ` ${oneLine(c.why)}` : ""}`);
+      for (const e of c.evidence)
+        add(`> “${oneLine(e.quote)}”`, ">", `> — **${oneLine(whoSaid(e.interviewId))}**`);
+    });
   }
 
   // Research gaps
@@ -170,7 +310,7 @@ export function buildReport(p: DiligenceProject, now = new Date()): string {
   };
   const rank = { high: 0, medium: 1, low: 2 } as const;
   const gaps = [...(v?.gaps ?? [])].sort((a, b) => rank[a.priority] - rank[b.priority]);
-  if (v) {
+  if (on("gaps") && v) {
     add("## Research gaps");
     if (!gaps.length) add("No open gaps.");
     gaps.forEach((g, i) => {
@@ -181,7 +321,7 @@ export function buildReport(p: DiligenceProject, now = new Date()): string {
   }
 
   // Next round
-  if (next) {
+  if (on("nextRound") && next) {
     const roundNo = (p.pastRounds?.length ?? 0) + 2;
     const prior = allHypotheses(p).length;
     const person = (id: string) =>
@@ -215,7 +355,7 @@ export function buildReport(p: DiligenceProject, now = new Date()): string {
   }
 
   // Appendix: who was interviewed
-  if (ivs.length) {
+  if (on("interviews") && ivs.length) {
     const roundOf = new Map(
       rounds.flatMap((r, k) => r.interviews.map((iv) => [iv.id, k + 1] as const)),
     );
@@ -238,7 +378,7 @@ export function buildReport(p: DiligenceProject, now = new Date()): string {
   }
 
   // Method
-  if (v) {
+  if (on("method") && v) {
     add("## Methodology");
     add(
       `This report draws on ${plural(ivs.length, "completed interview")}. ` +
@@ -250,6 +390,15 @@ export function buildReport(p: DiligenceProject, now = new Date()): string {
             } left out.`
           : "."),
     );
+    if (v.overall.sentences)
+      add(
+        "Every sentence of the assessment cites the numbered quotes (or claims) it rests on" +
+          (v.droppedSentences
+            ? `; ${plural(v.droppedSentences, "sentence")} that cited no verified quote ${
+                v.droppedSentences === 1 ? "was" : "were"
+              } removed.`
+            : "."),
+      );
     add(`*Assessment by ${v.model}, ${date(new Date(v.at))}.*`);
   }
 
@@ -293,6 +442,8 @@ pre { background: #f8f9fb; border: 1px solid #e5e7eb; border-radius: 6px; paddin
 pre code { background: none; padding: 0; }
 hr { border: 0; border-top: 1px solid #e5e7eb; margin: 22px 0; }
 img { max-width: 100%; }
+figure.chart { margin: 10px 0 18px; break-inside: avoid; }
+figure.chart svg { display: block; height: auto; }
 a { color: #5e6ad2; }
 @page { margin: 18mm 16mm 20mm; }
 @media print {

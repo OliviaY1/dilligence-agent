@@ -6,6 +6,7 @@ import type {
   InvestmentHypothesis,
   PlanExpert,
   ResearchPlan,
+  SourcedSentence,
   ThesisValidationResult,
 } from "../frontend/src/lib/types";
 import { UPLOADED_TOPIC } from "../frontend/src/lib/types";
@@ -58,7 +59,7 @@ export interface Rows {
   claims: Array<{
     project_id: string; id: string; round: number; title: string; description: string;
     evidence_needed: string; origin: string | null; status: string | null;
-    confidence: string | null; rationale: string | null;
+    confidence: string | null; rationale: string | null; rationale_sources: SourcedSentence[] | null;
   }>;
   interviews: Array<{
     project_id: string; id: string; round: number; interviewee_id: string; status: string; topic: string;
@@ -88,6 +89,7 @@ export function toRows(p: DiligenceProject): Rows {
       project_id: p.id, id: h.id, round: h.round ?? 1, title: h.title, description: h.description,
       evidence_needed: h.evidence, origin: h.origin ?? null,
       status: a?.assessment ?? null, confidence: a?.confidence ?? null, rationale: a?.rationale ?? null,
+      rationale_sources: a?.sentences ?? null,
     });
   };
   plans.forEach((plan) => plan.hypotheses.forEach(addClaim));
@@ -209,6 +211,7 @@ export function fromRows(r: Rows): DiligenceProject {
           assessment: c.status as ThesisValidationResult["hypotheses"][number]["assessment"],
           confidence: (c.confidence ?? "low") as "high" | "medium" | "low",
           rationale: c.rationale ?? "",
+          ...(c.rationale_sources ? { sentences: c.rationale_sources } : {}),
           evidence: r.evidence
             .filter((e) => e.claim_id === c.id)
             .map((e) => ({
