@@ -6,7 +6,7 @@ import { Button, Dialog } from "@/components/ui-kit";
 import { cn } from "@/lib/utils";
 import { allHypotheses, allInterviews } from "@/lib/mock-service";
 import type { useThesisValidation } from "@/lib/thesis-validation";
-import type { DiligenceProject, ThesisValidationResult } from "@/lib/types";
+import type { DiligenceProject, SourcedSentence, ThesisValidationResult } from "@/lib/types";
 
 export type ClaimStatus = "supported" | "contradicted" | "unclear";
 
@@ -24,6 +24,8 @@ export interface ScoreRow {
   /** The claim as written in the thesis. */
   description: string;
   rationale: string;
+  /** The rationale by sentence, each with the quotes it rests on (unset on older results). */
+  sentences?: SourcedSentence[];
   /** One-line belief summary for the card. */
   summary: string;
   evidence: Array<{
@@ -69,6 +71,7 @@ export function scorecardRows(project: DiligenceProject): ScoreRow[] {
       stances: (a?.evidence ?? []).map((e) => e.stance),
       description: h.description,
       rationale: a?.rationale ?? "",
+      ...(a?.sentences ? { sentences: a.sentences } : {}),
       summary: firstSentence(a?.rationale ?? ""),
       evidence: (a?.evidence ?? []).map((e) => ({
         quote: e.quote,
@@ -187,6 +190,53 @@ const STANCE_TEXT = {
   neutral: "text-muted-foreground",
 } as const;
 
+/**
+ * The rationale sentence by sentence, each followed by the numbers of the quotes it
+ * rests on (links to them below). Older results, written before sentences were
+ * sourced, say so instead.
+ */
+export function Rationale({ row }: { row: ScoreRow }) {
+  if (!row.sentences?.length)
+    return (
+      <p className="-mt-2 text-sm leading-relaxed">
+        {row.rationale}
+        {!row.sentences && (
+          <span className="ml-1.5 text-xs text-muted-foreground">(not source-checked)</span>
+        )}
+      </p>
+    );
+  return (
+    <p className="-mt-2 text-sm leading-relaxed">
+      {row.sentences.map((s, i) => {
+        const nums = [
+          ...new Set(
+            s.sources
+              .map((q) => row.evidence.findIndex((e) => e.quote === q) + 1)
+              .filter((n) => n > 0),
+          ),
+        ];
+        // A sentence whose quotes are gone (the contact was deleted) is not shown.
+        if (!nums.length) return null;
+        return (
+          <span key={i}>
+            {s.text}
+            {nums.map((n) => (
+              <a
+                key={n}
+                href={`#ev-${row.id}-${n}`}
+                title={`Rests on quote ${n}`}
+                className="ml-0.5 align-super font-mono text-[10px] font-medium text-primary hover:underline"
+              >
+                [{n}]
+              </a>
+            ))}{" "}
+          </span>
+        );
+      })}
+    </p>
+  );
+}
+
 /** Floating card for one claim: its state, the thesis sentence, and every quote with its source. */
 function ClaimDetail({
   row,
@@ -211,7 +261,7 @@ function ClaimDetail({
             </span>
           )}
         </div>
-        {row.rationale && <p className="-mt-2 text-sm leading-relaxed">{row.rationale}</p>}
+        {row.rationale && <Rationale row={row} />}
 
         <div>
           <p className="eyebrow">In the thesis</p>
@@ -227,8 +277,13 @@ function ClaimDetail({
           {row.evidence.length ? (
             <ul className="mt-2 divide-y rounded-lg border">
               {row.evidence.map((e, k) => (
-                <li key={k} className="p-3">
+                <li
+                  key={k}
+                  id={`ev-${row.id}-${k + 1}`}
+                  className="scroll-mt-4 p-3 target:bg-primary-soft/60"
+                >
                   <p className="flex items-center gap-1.5 text-xs font-medium">
+                    <span className="font-mono text-muted-foreground">[{k + 1}]</span>
                     <span className={cn("size-2 rounded-full", STANCE[e.stance])} aria-hidden />
                     <span className={STANCE_TEXT[e.stance]}>{STANCE_LABEL[e.stance]}</span>
                   </p>

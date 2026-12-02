@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { renderMarkdown } from "@/lib/markdown";
 import { seedProjects } from "@/lib/mock-data";
-import { buildReport, newReportDraft, reportBasis, reportFileName } from "@/lib/report";
+import { chartBlock, parseChart } from "@/lib/chart";
+import {
+  buildReport,
+  newReportDraft,
+  REPORT_TEMPLATES,
+  reportBasis,
+  reportFileName,
+} from "@/lib/report";
 
 const demo = () => seedProjects().find((p) => p.id === "maple-ridge")!;
 const NOW = new Date("2026-11-18T12:00:00Z");
@@ -15,9 +22,9 @@ describe("findings report", () => {
     expect(md).toContain("**Overall verdict: Partially supported.** Clients are loyal");
     expect(md).toContain("2 are supported, 1 is contradicted and 1 remains open.");
     for (const h of p.plan!.hypotheses) expect(md).toContain(h.title);
-    // Every quote, verbatim, with who said it.
+    // Every quote, verbatim and numbered, with who said it.
     for (const h of p.thesisValidation!.hypotheses)
-      for (const e of h.evidence) expect(md).toContain(`> “${e.quote}”`);
+      h.evidence.forEach((e, k) => expect(md).toContain(`> [${k + 1}] “${e.quote}”`));
     expect(md).toContain("> — **Raj Patel**, Former Medical Director, Maple Ridge · *contradicts*");
     // Gaps, most urgent first, each with its next step.
     const gaps = md.slice(md.indexOf("## Research gaps"), md.indexOf("## Recommended next round"));
@@ -50,9 +57,49 @@ describe("findings report", () => {
     expect(d.edited).toBeUndefined();
     const html = renderMarkdown(d.markdown);
     expect(html).toContain("<h1>Maple Ridge Veterinary Group — Diligence findings</h1>");
-    expect(html).toContain("<blockquote><p>“Eight years now.”</p>");
+    expect(html).toContain("<blockquote><p>[1] “Eight years now.”</p>");
     expect(html).toContain("<th>Claim</th>");
     expect(reportFileName(p)).toBe("maple-ridge-veterinary-group-findings");
+  });
+
+  it("ends every AI sentence with the quotes or claims it rests on", () => {
+    const p = demo();
+    const md = buildReport(p, NOW);
+    expect(md).toContain("Clients are loyal and accept price increases. (H1, H2)");
+    expect(md).toContain("A long-time client stays because she trusts her vet. [1, 2]");
+    // A sentence whose quote is gone (its contact was deleted) is left out.
+    p.thesisValidation!.hypotheses[2]!.evidence = [];
+    expect(buildReport(p, NOW)).not.toContain("staffing allows one new clinic a year");
+    // A result from before sentences were sourced says so.
+    delete p.thesisValidation!.hypotheses[0]!.sentences;
+    expect(buildReport(p, NOW)).toContain("Only one client so far. *(not source-checked)*");
+    expect(md).toContain("1 sentence that cited no verified quote was removed.");
+  });
+
+  it("lists new claims with their quotes, and builds only the chosen sections", () => {
+    const p = demo();
+    const md = buildReport(p, NOW);
+    expect(md).toContain("## New claims from interviews");
+    expect(md).toContain("1. **Corporate groups are bidding up vet pay**");
+    const brief = REPORT_TEMPLATES.find((t) => t.id === "brief")!;
+    const short = buildReport(p, NOW, brief.sections);
+    expect(short).toContain("## Executive summary");
+    expect(short).toContain("```chart");
+    expect(short).not.toContain("## Findings by claim");
+    expect(short).not.toContain("## Methodology");
+    expect(newReportDraft(p, NOW, brief.sections).sections).toEqual(brief.sections);
+  });
+});
+
+describe("charts", () => {
+  it("round-trips through Markdown and renders as escaped SVG", () => {
+    const c = { title: "Evidence", series: ["For", "Against"], rows: [{ label: "H1 <Loyal>", values: [2, 1] }] };
+    expect(parseChart(chartBlock(c).split("\n").slice(1, -1).join("\n"))).toEqual(c);
+    const html = renderMarkdown(chartBlock(c));
+    expect(html).toMatch(/^<figure class="chart"><svg /);
+    expect(html).toContain("H1 &lt;Loyal&gt; — For: 2");
+    expect(html).not.toContain("<Loyal>");
+    expect(renderMarkdown("```chart\nnot a chart\n```")).toBe("<pre><code>not a chart</code></pre>");
   });
 });
 

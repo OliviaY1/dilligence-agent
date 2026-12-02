@@ -10,6 +10,7 @@ import { registerUsageRoute } from "./usage";
 import {
   registerInitialQuestionsRoute,
   registerNextRoundRoute,
+  registerReportAdjustRoute,
   registerValidationRoute,
   strings,
 } from "./validation";
@@ -53,6 +54,7 @@ registerInterviewRoutes(app);
 registerProjectRoutes(app);
 registerUsageRoute(app);
 registerValidationRoute(app);
+registerReportAdjustRoute(app);
 registerNextRoundRoute(app);
 registerInitialQuestionsRoute(app);
 

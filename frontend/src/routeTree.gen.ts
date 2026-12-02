@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as NewRouteImport } from './routes/new'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as UsageRouteImport } from './routes/usage'
+import { Route as WhatsNewRouteImport } from './routes/whats-new'
 import { Route as InterviewSessionIdRouteImport } from './routes/interview.$sessionId'
 import { Route as ProjectsProjectIdRouteImport } from './routes/projects.$projectId'
 import { Route as ProjectsProjectIdIndexRouteImport } from './routes/projects.$projectId.index'
@@ -38,6 +39,11 @@ const SettingsRoute = SettingsRouteImport.update({
 const UsageRoute = UsageRouteImport.update({
   id: '/usage',
   path: '/usage',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WhatsNewRoute = WhatsNewRouteImport.update({
+  id: '/whats-new',
+  path: '/whats-new',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InterviewSessionIdRoute = InterviewSessionIdRouteImport.update({
@@ -77,6 +83,7 @@ export interface FileRoutesByFullPath {
   '/new': typeof NewRoute
   '/settings': typeof SettingsRoute
   '/usage': typeof UsageRoute
+  '/whats-new': typeof WhatsNewRoute
   '/interview/$sessionId': typeof InterviewSessionIdRoute
   '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
   '/projects/$projectId/findings': typeof ProjectsProjectIdFindingsRoute
@@ -89,6 +96,7 @@ export interface FileRoutesByTo {
   '/new': typeof NewRoute
   '/settings': typeof SettingsRoute
   '/usage': typeof UsageRoute
+  '/whats-new': typeof WhatsNewRoute
   '/interview/$sessionId': typeof InterviewSessionIdRoute
   '/projects/$projectId/findings': typeof ProjectsProjectIdFindingsRoute
   '/projects/$projectId/live': typeof ProjectsProjectIdLiveRoute
@@ -101,6 +109,7 @@ export interface FileRoutesById {
   '/new': typeof NewRoute
   '/settings': typeof SettingsRoute
   '/usage': typeof UsageRoute
+  '/whats-new': typeof WhatsNewRoute
   '/interview/$sessionId': typeof InterviewSessionIdRoute
   '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
   '/projects/$projectId/findings': typeof ProjectsProjectIdFindingsRoute
@@ -115,6 +124,7 @@ export interface FileRouteTypes {
     | '/new'
     | '/settings'
     | '/usage'
+    | '/whats-new'
     | '/interview/$sessionId'
     | '/projects/$projectId'
     | '/projects/$projectId/findings'
@@ -127,6 +137,7 @@ export interface FileRouteTypes {
     | '/new'
     | '/settings'
     | '/usage'
+    | '/whats-new'
     | '/interview/$sessionId'
     | '/projects/$projectId/findings'
     | '/projects/$projectId/live'
@@ -138,6 +149,7 @@ export interface FileRouteTypes {
     | '/new'
     | '/settings'
     | '/usage'
+    | '/whats-new'
     | '/interview/$sessionId'
     | '/projects/$projectId'
     | '/projects/$projectId/findings'
@@ -151,6 +163,7 @@ export interface RootRouteChildren {
   NewRoute: typeof NewRoute
   SettingsRoute: typeof SettingsRoute
   UsageRoute: typeof UsageRoute
+  WhatsNewRoute: typeof WhatsNewRoute
   InterviewSessionIdRoute: typeof InterviewSessionIdRoute
   ProjectsProjectIdRoute: typeof ProjectsProjectIdRouteWithChildren
 }
@@ -183,6 +196,13 @@ declare module '@tanstack/react-router' {
       path: '/usage'
       fullPath: '/usage'
       preLoaderRoute: typeof UsageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/whats-new': {
+      id: '/whats-new'
+      path: '/whats-new'
+      fullPath: '/whats-new'
+      preLoaderRoute: typeof WhatsNewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/interview/$sessionId': {
@@ -252,6 +272,7 @@ const rootRouteChildren: RootRouteChildren = {
   NewRoute: NewRoute,
   SettingsRoute: SettingsRoute,
   UsageRoute: UsageRoute,
+  WhatsNewRoute: WhatsNewRoute,
   InterviewSessionIdRoute: InterviewSessionIdRoute,
   ProjectsProjectIdRoute: ProjectsProjectIdRouteWithChildren,
 }

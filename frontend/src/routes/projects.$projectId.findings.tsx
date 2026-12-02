@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { AlertTriangle, ArrowRight, Compass, FileText, Loader2, RefreshCw } from "lucide-react";
+import { EvidenceCharts, NewClaims } from "@/components/insights";
 import { ExportReportButton } from "@/components/report-editor";
 import { Scorecard } from "@/components/scorecard";
 import { Badge, Button, buttonVariants, Card, EmptyState, SectionTitle } from "@/components/ui-kit";
@@ -230,6 +231,8 @@ function LlmFindings({
           <ExportReportButton project={project} update={update} disabled={working || !v.result} />
         }
       />
+      {!working && v.result && <EvidenceCharts project={project} />}
+      {!working && v.result && <NewClaims project={project} />}
       {!working && v.result && <ResearchGapsSection project={project} result={v.result} />}
       {!working && v.result && nextRound}
     </>

@@ -6,6 +6,8 @@
  * schemes, so pasted transcript text cannot inject markup into the page.
  */
 
+import { chartSvg, parseChart } from "./chart";
+
 export const escapeHtml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -56,7 +58,14 @@ function blocks(lines: string[], tight: boolean): string {
       const body: string[] = [];
       for (i++; i < lines.length && !close.test(lines[i]!); i++) body.push(lines[i]!);
       i++; // the closing fence
-      out.push(`<pre><code>${escapeHtml(body.join("\n"))}</code></pre>`);
+      // ```chart blocks render as an SVG chart (lib/chart.ts); one that does not parse stays code.
+      const chart =
+        line.slice(fence[0].length).trim() === "chart" ? parseChart(body.join("\n")) : null;
+      out.push(
+        chart
+          ? `<figure class="chart">${chartSvg(chart)}</figure>`
+          : `<pre><code>${escapeHtml(body.join("\n"))}</code></pre>`,
+      );
       continue;
     }
 

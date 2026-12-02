@@ -52,7 +52,7 @@ const project = (): DiligenceProject => ({
     at: "2026-11-04T10:00:00.000Z", model: "claude-opus-5-5", inputKey: "k", interviewCount: 2,
     overall: { verdict: "Partially supported", summary: "Mixed." },
     hypotheses: [
-      { id: "h1", assessment: "Supported", confidence: "medium", rationale: "Customer saw growth.", evidence: [{ interviewId: "iv-1", turnId: "t2", quote: "Every month, more than before.", stance: "support" }] },
+      { id: "h1", assessment: "Supported", confidence: "medium", rationale: "Customer saw growth.", sentences: [{ text: "Customer saw growth.", sources: ["Every month, more than before."] }], evidence: [{ interviewId: "iv-1", turnId: "t2", quote: "Every month, more than before.", stance: "support" }] },
       { id: "h-r2-1", assessment: "Contradicted", confidence: "low", rationale: "Expert pushback.", evidence: [{ interviewId: "iv-2", turnId: "t3", quote: "Clients would leave", stance: "contradict" }] },
     ],
     gaps: [{ hypothesisId: "h-r2-1", gap: "One source.", nextStep: "Ask another vet.", priority: "high" }],
@@ -103,7 +103,9 @@ describe("Supabase schema (Postgres in PGlite)", () => {
 
   beforeEach(async () => {
     const pg = new PGlite();
-    await pg.exec(readFileSync(new URL("../supabase/migrations/20261104000000_init.sql", import.meta.url), "utf8"));
+    for (const f of ["20261104000000_init.sql", "20261202000000_rationale_sources.sql"]) {
+      await pg.exec(readFileSync(new URL(`../supabase/migrations/${f}`, import.meta.url), "utf8"));
+    }
     exec = async (text, params) => (await pg.query(text, params)).rows;
     tx = (fn) => pg.transaction((t) => fn(async (text, params) => (await t.query(text, params)).rows));
   });

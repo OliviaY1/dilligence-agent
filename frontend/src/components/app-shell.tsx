@@ -1,5 +1,5 @@
 import { Link, useParams } from "@tanstack/react-router";
-import { CircleDollarSign, Compass, FolderKanban, Settings } from "lucide-react";
+import { CircleDollarSign, Compass, FolderKanban, Settings, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -38,6 +38,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
           <Link to="/usage" className={navItem} activeProps={active}>
             <CircleDollarSign className="size-4" /> API spend
+          </Link>
+          <Link to="/whats-new" className={navItem} activeProps={active}>
+            <Sparkles className="size-4" /> What&apos;s new
           </Link>
         </nav>
         {current && (
