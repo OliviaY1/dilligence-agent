@@ -51,7 +51,7 @@ function NewDiligence() {
     <AppShell>
       <PageHeader
         crumb
-        title="New diligence"
+        title="New project"
         actions={
           <Button
             variant="ghost"
