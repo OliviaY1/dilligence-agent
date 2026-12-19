@@ -124,7 +124,7 @@ function Projects() {
               Load samples
             </Button>
             <Link to="/new" className={buttonVariants({ size: "sm" })}>
-              <Plus /> New diligence
+              <Plus /> New project
             </Link>
           </div>
         }
@@ -137,11 +137,10 @@ function Projects() {
             <EmptyState
               icon={<FolderKanban />}
               title="No projects yet"
-              description="Start one, or load the samples."
               action={
                 <div className="flex flex-wrap justify-center gap-2">
                   <Link to="/new" className={buttonVariants({ size: "sm" })}>
-                    New diligence
+                    New project
                   </Link>
                   <Button size="sm" variant="secondary" onClick={loadSamples}>
                     Load samples
