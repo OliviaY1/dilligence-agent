@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diligence Live — Architecture</title>
+<style>
+  :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { margin: 0; background: #fff; color: #0f172a; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 20px; position: relative; }
+  h1 { font-size: 20px; margin: 0 0 2px; letter-spacing: -0.01em; }
+  .hint { margin: 0 0 10px; color: #64748b; font-size: 13px; }
+  svg.diagram { width: 100%; height: auto; display: block; }
+  .col { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; fill: #94a3b8; text-anchor: middle; }
+  .box { fill: #fff; stroke: #e2e8f0; stroke-width: 1.5; transition: stroke .15s, filter .15s; filter: drop-shadow(0 1px 2px rgb(15 23 42 / .06)); }
+  .node { cursor: pointer; outline: none; transition: opacity .15s; }
+  .node:hover .box, .node:focus-visible .box, .node.on .box { stroke: var(--brand, #6366f1); stroke-width: 2.5; }
+  .node:focus-visible .box { stroke-dasharray: 4 3; }
+  .name { font-size: 15px; font-weight: 600; fill: #0f172a; }
+  .sub { font-size: 12px; fill: #64748b; }
+  .line { fill: none; stroke: #94a3b8; stroke-width: 1.6; transition: stroke .15s, opacity .15s; }
+  .line.dashed { stroke-dasharray: 5 4; }
+  .pill { fill: #f8fafc; stroke: #e2e8f0; }
+  .elabel { font-size: 11px; fill: #475569; text-anchor: middle; }
+  .edge { transition: opacity .15s; }
+  .focus .node:not(.on):not(.near), .focus .edge:not(.on) { opacity: .18; }
+  .focus .edge.on .line { stroke: #4f46e5; stroke-width: 2.2; }
+  #arrow path { fill: #94a3b8; }
+  .card { position: absolute; right: 20px; bottom: 20px; width: min(320px, calc(100% - 40px)); background: #0f172a; color: #f8fafc;
+          border-radius: 14px; padding: 14px 16px; box-shadow: 0 10px 30px rgb(15 23 42 / .25); font-size: 13.5px; line-height: 1.5; }
+  .card[hidden] { display: none; }
+  .card b { display: block; font-size: 15px; margin-bottom: 4px; }
+  .card button { position: absolute; top: 8px; right: 10px; background: none; border: 0; color: #94a3b8; font-size: 18px; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Diligence Live architecture</h1>
+  <p class="hint">Click a block to see what it does and what it connects to.</p>
+  <svg class="diagram" viewBox="0 0 1210 650" role="img" aria-label="Diligence Live system architecture">
+    <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+    <text x="140" y="14" class="col">People</text><text x="430" y="14" class="col">Edge</text><text x="740" y="14" class="col">Backend</text><text x="1050" y="14" class="col">AI & media</text>
+    <g class="edge" data-from="consultant" data-to="clerk">
+  <path d="M240,135 C290,135 280,65 330,65" class="line" marker-end="url(#arrow)"/>
+  <rect x="253.9" y="82" width="62.199999999999996" height="20" rx="10" class="pill"/>
+  <text x="285" y="96" class="elabel">sign in</text></g>
+<g class="edge" data-from="consultant" data-to="web">
+  <path d="M240,155 C300,155 270,305 330,305" class="line" marker-end="url(#arrow)"/>
+  <rect x="252.3" y="220" width="75.4" height="20" rx="10" class="pill"/>
+  <text x="290" y="234" class="elabel">dashboard</text></g>
+<g class="edge" data-from="interviewee" data-to="web">
+  <path d="M240,465 C300,465 270,325 330,325" class="line" marker-end="url(#arrow)"/>
+  <rect x="235.8" y="390" width="108.39999999999999" height="20" rx="10" class="pill"/>
+  <text x="290" y="404" class="elabel">interview link</text></g>
+<g class="edge" data-from="web" data-to="api">
+  <path d="M530,315 C585,315 585,275 640,275" class="line" marker-end="url(#arrow)"/>
+  <rect x="537.4" y="275" width="95.19999999999999" height="20" rx="10" class="pill"/>
+  <text x="585" y="289" class="elabel">REST + token</text></g>
+<g class="edge" data-from="api" data-to="web">
+  <path d="M640,295 C590,295 590,335 530,335" class="line dashed" marker-end="url(#arrow)"/>
+  <rect x="527.5" y="335" width="115" height="20" rx="10" class="pill"/>
+  <text x="585" y="349" class="elabel">live call relay</text></g>
+<g class="edge" data-from="api" data-to="clerk">
+  <path d="M740,240 C740,120 620,65 530,65" class="line" marker-end="url(#arrow)"/>
+  <rect x="642.4" y="110" width="95.19999999999999" height="20" rx="10" class="pill"/>
+  <text x="690" y="124" class="elabel">verify token</text></g>
+<g class="edge" data-from="api" data-to="db">
+  <path d="M740,310 L740,450" class="line" marker-end="url(#arrow)"/>
+  <rect x="718.8" y="370" width="42.4" height="20" rx="10" class="pill"/>
+  <text x="740" y="384" class="elabel">data</text></g>
+<g class="edge" data-from="api" data-to="claude">
+  <path d="M840,265 C900,265 890,65 950,65" class="line" marker-end="url(#arrow)"/>
+  <rect x="821" y="130" width="148" height="20" rx="10" class="pill"/>
+  <text x="895" y="144" class="elabel">findings · questions</text></g>
+<g class="edge" data-from="api" data-to="realtime">
+  <path d="M840,275 C895,275 895,235 950,235" class="line" marker-end="url(#arrow)"/>
+  <rect x="865.6" y="237" width="68.8" height="20" rx="10" class="pill"/>
+  <text x="900" y="251" class="elabel">call key</text></g>
+<g class="edge" data-from="api" data-to="avatar">
+  <path d="M840,290 C895,290 895,395 950,395" class="line" marker-end="url(#arrow)"/>
+  <rect x="852.4" y="340" width="95.19999999999999" height="20" rx="10" class="pill"/>
+  <text x="900" y="354" class="elabel">start avatar</text></g>
+<g class="edge" data-from="avatar" data-to="livekit">
+  <path d="M1050,430 L1050,520" class="line" marker-end="url(#arrow)"/>
+  <rect x="1025.5" y="465" width="49" height="20" rx="10" class="pill"/>
+  <text x="1050" y="479" class="elabel">video</text></g>
+<g class="edge" data-from="interviewee" data-to="realtime">
+  <path d="M120,510 C120,630 300,630 500,630 L1165,630 C1200,630 1200,235 1155,235" class="line" marker-end="url(#arrow)"/>
+  <rect x="599" y="620" width="82" height="20" rx="10" class="pill"/>
+  <text x="640" y="634" class="elabel">live voice</text></g>
+<g class="edge" data-from="interviewee" data-to="livekit">
+  <path d="M145,510 C145,600 300,600 500,600 L880,600 C920,600 910,560 950,560" class="line" marker-end="url(#arrow)"/>
+  <rect x="372.4" y="590" width="95.19999999999999" height="20" rx="10" class="pill"/>
+  <text x="420" y="604" class="elabel">avatar video</text></g>
+    <g class="node" id="n-consultant" data-id="consultant" tabindex="0" role="button" aria-label="Consultant: Runs the diligence: writes the thesis, approves the interview plan, sends interview links and reads the sourced findings.">
+  <rect x="40" y="110" width="200" height="70" rx="14" class="box" style="--brand:#475569"/>
+  <svg x="56" y="130" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2 M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8"/></svg>
+  <text x="100" y="141" class="name">Consultant</text>
+  <text x="100" y="161" class="sub">Signed-in user</text></g>
+<g class="node" id="n-interviewee" data-id="interviewee" tabindex="0" role="button" aria-label="Interviewee: An expert or customer. Opens the interview link and talks to the AI interviewer in the browser. The link expires after 24 hours or when the call ends.">
+  <rect x="40" y="440" width="200" height="70" rx="14" class="box" style="--brand:#475569"/>
+  <svg x="56" y="460" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2 M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8"/></svg>
+  <text x="100" y="471" class="name">Interviewee</text>
+  <text x="100" y="491" class="sub">Link, no account</text></g>
+<g class="node" id="n-clerk" data-id="clerk" tabindex="0" role="button" aria-label="Clerk: Signs consultants in with a one-time email code. The web app sends Clerk's session token with every API request.">
+  <rect x="330" y="30" width="200" height="70" rx="14" class="box" style="--brand:#6C47FF"/>
+  <svg x="346" y="50" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path fill="#6C47FF" d="m21.47 20.829-2.881-2.881a.572.572 0 0 0-.7-.084 6.854 6.854 0 0 1-7.081 0 .576.576 0 0 0-.7.084l-2.881 2.881a.576.576 0 0 0-.103.69.57.57 0 0 0 .166.186 12 12 0 0 0 14.113 0 .58.58 0 0 0 .239-.423.576.576 0 0 0-.172-.453Zm.002-17.668-2.88 2.88a.569.569 0 0 1-.701.084A6.857 6.857 0 0 0 8.724 8.08a6.862 6.862 0 0 0-1.222 3.692 6.86 6.86 0 0 0 .978 3.764.573.573 0 0 1-.083.699l-2.881 2.88a.567.567 0 0 1-.864-.063A11.993 11.993 0 0 1 6.771 2.7a11.99 11.99 0 0 1 14.637-.405.566.566 0 0 1 .232.418.57.57 0 0 1-.168.448Zm-7.118 12.261a3.427 3.427 0 1 0 0-6.854 3.427 3.427 0 0 0 0 6.854Z"/></svg>
+  <text x="390" y="61" class="name">Clerk</text>
+  <text x="390" y="81" class="sub">Sign-in</text></g>
+<g class="node" id="n-web" data-id="web" tabindex="0" role="button" aria-label="Web app: React dashboard and interview page, served from Cloudflare's edge. Holds no secret keys.">
+  <rect x="330" y="280" width="200" height="70" rx="14" class="box" style="--brand:#F38020"/>
+  <svg x="346" y="300" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path fill="#F38020" d="m8.213.063 8.879 12.136-8.67 11.739h2.476l8.665-11.735-8.89-12.14Zm4.728 0 9.02 11.992-9.018 11.883h2.496L24 12.656v-1.199L15.434.063ZM7.178 2.02.01 11.398l-.01 1.2 7.203 9.644 1.238-1.676-6.396-8.556 6.361-8.313Z"/></svg>
+  <text x="390" y="311" class="name">Web app</text>
+  <text x="390" y="331" class="sub">Cloudflare Workers</text></g>
+<g class="node" id="n-api" data-id="api" tabindex="0" role="button" aria-label="API server: Checks every request's sign-in token and project ownership, calls the AI services with keys that never leave the server, and relays a live call to the consultant.">
+  <rect x="640" y="240" width="200" height="70" rx="14" class="box" style="--brand:#111827"/>
+  <svg x="656" y="260" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path fill="#111827" d="M18.263.007c-3.121-.147-5.744 2.109-6.192 5.082-.018.138-.045.272-.067.405-.696 3.703-3.936 6.507-7.827 6.507-1.388 0-2.691-.356-3.825-.979a.2024.2024 0 0 0-.302.178V24H12v-8.999c0-1.656 1.338-3 2.987-3h2.988c3.382 0 6.103-2.817 5.97-6.244-.12-3.084-2.61-5.603-5.682-5.75"/></svg>
+  <text x="700" y="271" class="name">API server</text>
+  <text x="700" y="291" class="sub">Render · Node.js</text></g>
+<g class="node" id="n-db" data-id="db" tabindex="0" role="button" aria-label="PostgreSQL: Stores projects, claims, interviews, full transcripts, the quotes that back each finding, and API spend per project.">
+  <rect x="640" y="450" width="200" height="70" rx="14" class="box" style="--brand:#4169E1"/>
+  <svg x="656" y="470" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4169E1" d="M23.5594 14.7228a.5269.5269 0 0 0-.0563-.1191c-.139-.2632-.4768-.3418-1.0074-.2321-1.6533.3411-2.2935.1312-2.5256-.0191 1.342-2.0482 2.445-4.522 3.0411-6.8297.2714-1.0507.7982-3.5237.1222-4.7316a1.5641 1.5641 0 0 0-.1509-.235C21.6931.9086 19.8007.0248 17.5099.0005c-1.4947-.0158-2.7705.3461-3.1161.4794a9.449 9.449 0 0 0-.5159-.0816 8.044 8.044 0 0 0-1.3114-.1278c-1.1822-.0184-2.2038.2642-3.0498.8406-.8573-.3211-4.7888-1.645-7.2219.0788C.9359 2.1526.3086 3.8733.4302 6.3043c.0409.818.5069 3.334 1.2423 5.7436.4598 1.5065.9387 2.7019 1.4334 3.582.553.9942 1.1259 1.5933 1.7143 1.7895.4474.1491 1.1327.1441 1.8581-.7279.8012-.9635 1.5903-1.8258 1.9446-2.2069.4351.2355.9064.3625 1.39.3772a.0569.0569 0 0 0 .0004.0041 11.0312 11.0312 0 0 0-.2472.3054c-.3389.4302-.4094.5197-1.5002.7443-.3102.064-1.1344.2339-1.1464.8115-.0025.1224.0329.2309.0919.3268.2269.4231.9216.6097 1.015.6331 1.3345.3335 2.5044.092 3.3714-.6787-.017 2.231.0775 4.4174.3454 5.0874.2212.5529.7618 1.9045 2.4692 1.9043.2505 0 .5263-.0291.8296-.0941 1.7819-.3821 2.5557-1.1696 2.855-2.9059.1503-.8707.4016-2.8753.5388-4.1012.0169-.0703.0357-.1207.057-.1362.0007-.0005.0697-.0471.4272.0307a.3673.3673 0 0 0 .0443.0068l.2539.0223.0149.001c.8468.0384 1.9114-.1426 2.5312-.4308.6438-.2988 1.8057-1.0323 1.5951-1.6698zM2.371 11.8765c-.7435-2.4358-1.1779-4.8851-1.2123-5.5719-.1086-2.1714.4171-3.6829 1.5623-4.4927 1.8367-1.2986 4.8398-.5408 6.108-.13-.0032.0032-.0066.0061-.0098.0094-2.0238 2.044-1.9758 5.536-1.9708 5.7495-.0002.0823.0066.1989.0162.3593.0348.5873.0996 1.6804-.0735 2.9184-.1609 1.1504.1937 2.2764.9728 3.0892.0806.0841.1648.1631.2518.2374-.3468.3714-1.1004 1.1926-1.9025 2.1576-.5677.6825-.9597.5517-1.0886.5087-.3919-.1307-.813-.5871-1.2381-1.3223-.4796-.839-.9635-2.0317-1.4155-3.5126zm6.0072 5.0871c-.1711-.0428-.3271-.1132-.4322-.1772.0889-.0394.2374-.0902.4833-.1409 1.2833-.2641 1.4815-.4506 1.9143-1.0002.0992-.126.2116-.2687.3673-.4426a.3549.3549 0 0 0 .0737-.1298c.1708-.1513.2724-.1099.4369-.0417.156.0646.3078.26.3695.4752.0291.1016.0619.2945-.0452.4444-.9043 1.2658-2.2216 1.2494-3.1676 1.0128zm2.094-3.988-.0525.141c-.133.3566-.2567.6881-.3334 1.003-.6674-.0021-1.3168-.2872-1.8105-.8024-.6279-.6551-.9131-1.5664-.7825-2.5004.1828-1.3079.1153-2.4468.079-3.0586-.005-.0857-.0095-.1607-.0122-.2199.2957-.2621 1.6659-.9962 2.6429-.7724.4459.1022.7176.4057.8305.928.5846 2.7038.0774 3.8307-.3302 4.7363-.084.1866-.1633.3629-.2311.5454zm7.3637 4.5725c-.0169.1768-.0358.376-.0618.5959l-.146.4383a.3547.3547 0 0 0-.0182.1077c-.0059.4747-.054.6489-.115.8693-.0634.2292-.1353.4891-.1794 1.0575-.11 1.4143-.8782 2.2267-2.4172 2.5565-1.5155.3251-1.7843-.4968-2.0212-1.2217a6.5824 6.5824 0 0 0-.0769-.2266c-.2154-.5858-.1911-1.4119-.1574-2.5551.0165-.5612-.0249-1.9013-.3302-2.6462.0044-.2932.0106-.5909.019-.8918a.3529.3529 0 0 0-.0153-.1126 1.4927 1.4927 0 0 0-.0439-.208c-.1226-.4283-.4213-.7866-.7797-.9351-.1424-.059-.4038-.1672-.7178-.0869.067-.276.1831-.5875.309-.9249l.0529-.142c.0595-.16.134-.3257.213-.5012.4265-.9476 1.0106-2.2453.3766-5.1772-.2374-1.0981-1.0304-1.6343-2.2324-1.5098-.7207.0746-1.3799.3654-1.7088.5321a5.6716 5.6716 0 0 0-.1958.1041c.0918-1.1064.4386-3.1741 1.7357-4.4823a4.0306 4.0306 0 0 1 .3033-.276.3532.3532 0 0 0 .1447-.0644c.7524-.5706 1.6945-.8506 2.802-.8325.4091.0067.8017.0339 1.1742.081 1.939.3544 3.2439 1.4468 4.0359 2.3827.8143.9623 1.2552 1.9315 1.4312 2.4543-1.3232-.1346-2.2234.1268-2.6797.779-.9926 1.4189.543 4.1729 1.2811 5.4964.1353.2426.2522.4522.2889.5413.2403.5825.5515.9713.7787 1.2552.0696.087.1372.1714.1885.245-.4008.1155-1.1208.3825-1.0552 1.717-.0123.1563-.0423.4469-.0834.8148-.0461.2077-.0702.4603-.0994.7662zm.8905-1.6211c-.0405-.8316.2691-.9185.5967-1.0105a2.8566 2.8566 0 0 0 .135-.0406 1.202 1.202 0 0 0 .1342.103c.5703.3765 1.5823.4213 3.0068.1344-.2016.1769-.5189.3994-.9533.6011-.4098.1903-1.0957.333-1.7473.3636-.7197.0336-1.0859-.0807-1.1721-.151zm.5695-9.2712c-.0059.3508-.0542.6692-.1054 1.0017-.055.3576-.112.7274-.1264 1.1762-.0142.4368.0404.8909.0932 1.3301.1066.887.216 1.8003-.2075 2.7014a3.5272 3.5272 0 0 1-.1876-.3856c-.0527-.1276-.1669-.3326-.3251-.6162-.6156-1.1041-2.0574-3.6896-1.3193-4.7446.3795-.5427 1.3408-.5661 2.1781-.463zm.2284 7.0137a12.3762 12.3762 0 0 0-.0853-.1074l-.0355-.0444c.7262-1.1995.5842-2.3862.4578-3.4385-.0519-.4318-.1009-.8396-.0885-1.2226.0129-.4061.0666-.7543.1185-1.0911.0639-.415.1288-.8443.1109-1.3505.0134-.0531.0188-.1158.0118-.1902-.0457-.4855-.5999-1.938-1.7294-3.253-.6076-.7073-1.4896-1.4972-2.6889-2.0395.5251-.1066 1.2328-.2035 2.0244-.1859 2.0515.0456 3.6746.8135 4.8242 2.2824a.908.908 0 0 1 .0667.1002c.7231 1.3556-.2762 6.2751-2.9867 10.5405zm-8.8166-6.1162c-.025.1794-.3089.4225-.6211.4225a.5821.5821 0 0 1-.0809-.0056c-.1873-.026-.3765-.144-.5059-.3156-.0458-.0605-.1203-.178-.1055-.2844.0055-.0401.0261-.0985.0925-.1488.1182-.0894.3518-.1226.6096-.0867.3163.0441.6426.1938.6113.4186zm7.9305-.4114c.0111.0792-.049.201-.1531.3102-.0683.0717-.212.1961-.4079.2232a.5456.5456 0 0 1-.075.0052c-.2935 0-.5414-.2344-.5607-.3717-.024-.1765.2641-.3106.5611-.352.297-.0414.6111.0088.6356.1851z"/></svg>
+  <text x="700" y="481" class="name">PostgreSQL</text>
+  <text x="700" y="501" class="sub">Render</text></g>
+<g class="node" id="n-claude" data-id="claude" tabindex="0" role="button" aria-label="Claude: Opus checks each thesis claim against the interview quotes, plans the next round and edits the report. Haiku updates the questions during a live call.">
+  <rect x="950" y="30" width="200" height="70" rx="14" class="box" style="--brand:#D97757"/>
+  <svg x="966" y="50" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>
+  <text x="1010" y="61" class="name">Claude</text>
+  <text x="1010" y="81" class="sub">Anthropic API</text></g>
+<g class="node" id="n-realtime" data-id="realtime" tabindex="0" role="button" aria-label="Higgs Realtime: Speech-to-speech AI interviewer. The browser connects directly with a 10-minute key that the API server issues for one call.">
+  <rect x="950" y="200" width="200" height="70" rx="14" class="box" style="--brand:#0F766E"/>
+  <svg x="966" y="220" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2"/></svg>
+  <text x="1010" y="231" class="name">Higgs Realtime</text>
+  <text x="1010" y="251" class="sub">Boson AI · voice</text></g>
+<g class="node" id="n-avatar" data-id="avatar" tabindex="0" role="button" aria-label="Higgs Avatar: Gives the interviewer a face: a video avatar that lip-syncs to the AI voice, started by the API server for each call.">
+  <rect x="950" y="360" width="200" height="70" rx="14" class="box" style="--brand:#0F766E"/>
+  <svg x="966" y="380" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2"/></svg>
+  <text x="1010" y="391" class="name">Higgs Avatar</text>
+  <text x="1010" y="411" class="sub">Boson AI · video</text></g>
+<g class="node" id="n-livekit" data-id="livekit" tabindex="0" role="button" aria-label="LiveKit: Carries the avatar's video to the interviewee's browser in a private room created for one call.">
+  <rect x="950" y="520" width="200" height="70" rx="14" class="box" style="--brand:#111827"/>
+  <svg x="966" y="540" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path fill="#111827" d="M0 0v24h14.4v-4.799h4.8V24H24v-4.8h-4.799v-4.8h-4.8v4.8H4.8V0H0zm14.4 14.4V9.602h4.801V4.8H24V0h-4.8v4.8h-4.8v4.8H9.6v4.8h4.8z"/></svg>
+  <text x="1010" y="551" class="name">LiveKit</text>
+  <text x="1010" y="571" class="sub">Real-time video</text></g>
+  </svg>
+  <div class="card" id="card" role="status" aria-live="polite" hidden><button type="button" aria-label="Close">×</button><b></b><span></span></div>
+</div>
+<script>
+  const svg = document.querySelector("svg.diagram"), card = document.getElementById("card");
+  const info = {"consultant":["Consultant · Signed-in user","Runs the diligence: writes the thesis, approves the interview plan, sends interview links and reads the sourced findings."],"interviewee":["Interviewee · Link, no account","An expert or customer. Opens the interview link and talks to the AI interviewer in the browser. The link expires after 24 hours or when the call ends."],"clerk":["Clerk · Sign-in","Signs consultants in with a one-time email code. The web app sends Clerk's session token with every API request."],"web":["Web app · Cloudflare Workers","React dashboard and interview page, served from Cloudflare's edge. Holds no secret keys."],"api":["API server · Render · Node.js","Checks every request's sign-in token and project ownership, calls the AI services with keys that never leave the server, and relays a live call to the consultant."],"db":["PostgreSQL · Render","Stores projects, claims, interviews, full transcripts, the quotes that back each finding, and API spend per project."],"claude":["Claude · Anthropic API","Opus checks each thesis claim against the interview quotes, plans the next round and edits the report. Haiku updates the questions during a live call."],"realtime":["Higgs Realtime · Boson AI · voice","Speech-to-speech AI interviewer. The browser connects directly with a 10-minute key that the API server issues for one call."],"avatar":["Higgs Avatar · Boson AI · video","Gives the interviewer a face: a video avatar that lip-syncs to the AI voice, started by the API server for each call."],"livekit":["LiveKit · Real-time video","Carries the avatar's video to the interviewee's browser in a private room created for one call."]};
+  function select(id) {
+    svg.classList.toggle("focus", !!id);
+    svg.querySelectorAll(".node").forEach((n) => n.classList.toggle("on", n.dataset.id === id));
+    const near = new Set();
+    svg.querySelectorAll(".edge").forEach((e) => {
+      const on = e.dataset.from === id || e.dataset.to === id;
+      e.classList.toggle("on", on);
+      if (on) near.add(e.dataset.from).add(e.dataset.to);
+    });
+    svg.querySelectorAll(".node").forEach((n) => n.classList.toggle("near", near.has(n.dataset.id)));
+    card.hidden = !id;
+    if (id) { card.querySelector("b").textContent = info[id][0]; card.querySelector("span").textContent = info[id][1]; }
+  }
+  let current = null;
+  svg.querySelectorAll(".node").forEach((n) => {
+    const go = () => select(current = current === n.dataset.id ? null : n.dataset.id);
+    n.addEventListener("click", go);
+    n.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  });
+  card.querySelector("button").addEventListener("click", () => select(current = null));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") select(current = null); });
+</script>
+</body>
+</html>
