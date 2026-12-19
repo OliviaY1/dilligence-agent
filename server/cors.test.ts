@@ -47,6 +47,6 @@ describe("allowOrigin", () => {
     expect(res.status).toBe(204);
     expect(res.headers.get("access-control-allow-origin")).toBe(FRONTEND);
     expect(res.headers.get("access-control-allow-methods")).toContain("DELETE");
-    expect(res.headers.get("access-control-allow-headers")).toBe("Content-Type");
+    expect(res.headers.get("access-control-allow-headers")).toBe("Content-Type, Authorization");
   });
 });

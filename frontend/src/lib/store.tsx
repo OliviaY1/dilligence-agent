@@ -8,8 +8,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { deriveStatus, missingSamples, withoutProject } from "./mock-service";
-import { apiUrl, readBackendJson } from "./backend";
+import { deriveStatus, missingSamples, uid, withoutProject } from "./mock-service";
+import { authFetch, readBackendJson } from "./backend";
 import type { DiligenceProject, Interview } from "./types";
 
 // Projects live in the database behind /api/projects (server/projects.ts).
@@ -17,7 +17,7 @@ import type { DiligenceProject, Interview } from "./types";
 const OLD_KEY = "diligence-live:v2";
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(apiUrl(path), init);
+  const res = await authFetch(path, init);
   const body = await readBackendJson<T & { error?: string }>(res);
   if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
   return body;
@@ -166,7 +166,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     remove(latest.current.map((p) => p.id));
     setProjects([]);
   }, [remove]);
-  const loadSamples = useCallback(() => setProjects((ps) => [...missingSamples(ps), ...ps]), []);
+  // Project ids are unique across users, so each user's copy of a sample gets its own.
+  const loadSamples = useCallback(
+    () => setProjects((ps) => [...missingSamples(ps).map((p) => ({ ...p, id: uid(p.id) })), ...ps]),
+    [],
+  );
 
   const value = useMemo(
     () => ({

@@ -1,5 +1,5 @@
 import { Clock, ExternalLink, Mic, PhoneOff, Send, Sparkles } from "lucide-react";
-import { apiUrl, readBackendJson } from "@/lib/backend";
+import { authFetch, readBackendJson, readEvents } from "@/lib/backend";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import type { CallConfig, CallState } from "@higgs/call/CallController";
 import type { Audience } from "@higgs/call/script";
@@ -35,7 +35,7 @@ export interface InterviewSnapshot {
 }
 
 /** The config the interviewee's tab runs (CallController's, without the DOM node). */
-export type SharedCallConfig = Omit<CallConfig, "mediaContainer">;
+export type SharedCallConfig = Omit<CallConfig, "mediaContainer" | "interviewId">;
 
 export const interviewLink = (id: string) =>
   typeof window === "undefined" ? `/interview/${id}` : `${window.location.origin}/interview/${id}`;
@@ -92,9 +92,10 @@ export function useLiveCall(project: DiligenceProject, iv: Interview, setIv: Set
   useEffect(() => {
     if (!sessionId) return;
     setError("");
-    const es = new EventSource(apiUrl(`/api/interviews/${sessionId}/events`));
-    es.onmessage = (ev) => {
-      const s = JSON.parse(ev.data as string) as InterviewSnapshot;
+    // Not EventSource: it cannot send the Authorization header that watching needs.
+    const ctl = new AbortController();
+    const onData = (data: string) => {
+      const s = JSON.parse(data) as InterviewSnapshot;
       setSnap(s);
       const st = s.state;
       if (!st) return;
@@ -104,12 +105,16 @@ export function useLiveCall(project: DiligenceProject, iv: Interview, setIv: Set
       if (st.phase === "ended") flush();
       else if (!timer.current) timer.current = setTimeout(flush, 250);
     };
-    es.onerror = () => {
-      if (es.readyState === EventSource.CLOSED) {
-        setError("Lost the interview session (the server may have restarted). Send the interview again.");
-      }
-    };
-    return () => es.close();
+    // shortcut: no reconnect after a network drop (EventSource had one); add a retry if watchers report lost calls.
+    authFetch(`/api/interviews/${sessionId}/events`, { signal: ctl.signal })
+      .then((res) => (res.ok ? readEvents(res, onData) : undefined))
+      .catch(() => undefined)
+      .then(() => {
+        if (!ctl.signal.aborted) {
+          setError("Lost the interview session (the server may have restarted). Send the interview again.");
+        }
+      });
+    return () => ctl.abort();
   }, [sessionId, flush]);
 
   /**
@@ -131,7 +136,7 @@ export function useLiveCall(project: DiligenceProject, iv: Interview, setIv: Set
     };
     const person = project.experts.find((e) => e.id === iv.expertId);
     try {
-      const res = await fetch(apiUrl("/api/interviews"), {
+      const res = await authFetch("/api/interviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -168,7 +173,7 @@ export function useLiveCall(project: DiligenceProject, iv: Interview, setIv: Set
 
   const end = useCallback(async () => {
     if (!sessionId) return;
-    await fetch(apiUrl(`/api/interviews/${sessionId}/end`), { method: "POST" }).catch(
+    await authFetch(`/api/interviews/${sessionId}/end`, { method: "POST" }).catch(
       () => undefined,
     );
   }, [sessionId]);
@@ -335,7 +340,7 @@ export function useSyncSessions(
         const [ivId, sessionId] = pair.split(":");
         if (!ivId || !sessionId) continue;
         try {
-          const res = await fetch(apiUrl(`/api/interviews/${sessionId}`));
+          const res = await authFetch(`/api/interviews/${sessionId}`);
           if (!res.ok) continue;
           const s = await readBackendJson<InterviewSnapshot>(res);
           const st = s.state;

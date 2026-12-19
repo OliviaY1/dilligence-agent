@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { recordUsage } from "./usage";
 import type { Express } from "express";
+import { requireUser } from "./auth";
 
 /**
  * Investment thesis validation with Claude (MODEL below).
@@ -325,7 +326,7 @@ export function parseValidation(raw: string, hyps: HypothesisIn[], ivs: Intervie
 }
 
 export function registerValidationRoute(app: Express): void {
-  app.post("/api/thesis-validation", async (req, res) => {
+  app.post("/api/thesis-validation", requireUser, async (req, res) => {
     if (!process.env.ANTHROPIC_API_KEY?.trim()) return res.status(500).json({ error: "No ANTHROPIC_API_KEY in .env." });
     const body = (req.body ?? {}) as ValidationBody;
     if (!Array.isArray(body.hypotheses) || !body.hypotheses.length) {
@@ -376,7 +377,7 @@ export function inventedContent(before: string, after: string): string[] {
  * Refused (422) when the rewrite has a quote or chart the original did not.
  */
 export function registerReportAdjustRoute(app: Express): void {
-  app.post("/api/report-adjust", async (req, res) => {
+  app.post("/api/report-adjust", requireUser, async (req, res) => {
     if (!process.env.ANTHROPIC_API_KEY?.trim()) return res.status(500).json({ error: "No ANTHROPIC_API_KEY in .env." });
     const { projectId, markdown, instruction } = (req.body ?? {}) as Record<string, unknown>;
     if (typeof markdown !== "string" || !markdown.trim() || typeof instruction !== "string" || !instruction.trim()) {
@@ -441,7 +442,7 @@ interface ContactIn {
  *        people: [{ contactId | null, name, title, description, audience, reason, objectives, tests: number[], questions }], ms }
  */
 export function registerNextRoundRoute(app: Express): void {
-  app.post("/api/next-round", async (req, res) => {
+  app.post("/api/next-round", requireUser, async (req, res) => {
     if (!process.env.ANTHROPIC_API_KEY?.trim()) return res.status(500).json({ error: "No ANTHROPIC_API_KEY in .env." });
     const body = (req.body ?? {}) as {
       projectId?: string;
@@ -574,7 +575,7 @@ const INITIAL_SYSTEM = [
  *   -> { audience, objectives, hypothesisIds, questions, raw, prompt, ms }
  */
 export function registerInitialQuestionsRoute(app: Express): void {
-  app.post("/api/initial-questions", async (req, res) => {
+  app.post("/api/initial-questions", requireUser, async (req, res) => {
     if (!process.env.ANTHROPIC_API_KEY?.trim()) return res.status(500).json({ error: "No ANTHROPIC_API_KEY in .env." });
     const { projectId, company = "", thesis = "", person = {}, hypotheses = [] } = req.body ?? {};
     const p = person as { name?: string; title?: string; description?: string; source?: string };

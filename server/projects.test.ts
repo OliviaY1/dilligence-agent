@@ -103,7 +103,7 @@ describe("Supabase schema (Postgres in PGlite)", () => {
 
   beforeEach(async () => {
     const pg = new PGlite();
-    for (const f of ["20261104000000_init.sql", "20261202000000_rationale_sources.sql"]) {
+    for (const f of ["20261104000000_init.sql", "20261202000000_rationale_sources.sql", "20261219000000_project_owner.sql"]) {
       await pg.exec(readFileSync(new URL(`../supabase/migrations/${f}`, import.meta.url), "utf8"));
     }
     exec = async (text, params) => (await pg.query(text, params)).rows;
@@ -111,8 +111,8 @@ describe("Supabase schema (Postgres in PGlite)", () => {
   });
 
   it("saves, updates and loads a project", async () => {
-    await saveProject(tx, project());
-    await saveProject(tx, { ...project(), status: "Completed" });
+    await saveProject(tx, project(), "u-1");
+    await saveProject(tx, { ...project(), status: "Completed" }, "u-1");
     expect(await loadProjects(exec)).toEqual([{ ...project(), status: "Completed" }]);
     expect(await exec("select claim_id, turn_id, stance from evidence order by id")).toEqual([
       { claim_id: "h1", turn_id: "t2", stance: "support" },
@@ -123,7 +123,7 @@ describe("Supabase schema (Postgres in PGlite)", () => {
   it("keeps a deleted contact's interview but drops their evidence", async () => {
     const p = project();
     p.experts = p.experts.filter((e) => e.id !== "e-2");
-    await saveProject(tx, p);
+    await saveProject(tx, p, "u-1");
     const [loaded] = await loadProjects(exec);
     expect(loaded!.interviews.map((iv) => iv.id)).toEqual(["iv-2"]);
     expect(loaded!.thesisValidation!.hypotheses.find((h) => h.id === "h-r2-1")!.evidence).toEqual([]);
@@ -132,7 +132,7 @@ describe("Supabase schema (Postgres in PGlite)", () => {
   it("an ended call saves its transcript, then re-validates, even with no dashboard open", async () => {
     const p = project();
     p.interviews.push({ id: "iv-3", expertId: "e-1", status: "Not Started", topic: "", questions: [], transcript: [] });
-    await saveProject(tx, p);
+    await saveProject(tx, p, "u-1");
     const sent: unknown[] = [];
     await finishInterview(
       "p-1",
@@ -161,7 +161,7 @@ describe("Supabase schema (Postgres in PGlite)", () => {
     expect(await exec("select interview_id, turn_id from evidence")).toEqual([{ interview_id: "iv-3", turn_id: "item-1" }]);
 
     // A browser tab that has not reloaded saves its older copy: the new validation stays.
-    await saveProject(tx, p);
+    await saveProject(tx, p, "u-1");
     expect((await loadProjects(exec, "p-1"))[0]!.thesisValidation!.model).toBe("fake");
   });
 
@@ -169,7 +169,7 @@ describe("Supabase schema (Postgres in PGlite)", () => {
     const p = project();
     const uploaded = [{ id: "up-1", speaker: "expert" as const, text: "We switched clinics.", time: "" }];
     p.interviews.push({ id: "iv-3", expertId: "e-1", status: "Completed", topic: "Uploaded transcript", questions: [], transcript: uploaded });
-    await saveProject(tx, p);
+    await saveProject(tx, p, "u-1");
     await finishInterview(
       "p-1",
       "iv-3",
@@ -182,7 +182,7 @@ describe("Supabase schema (Postgres in PGlite)", () => {
   });
 
   it("deleting a project removes all its rows", async () => {
-    await saveProject(tx, project());
+    await saveProject(tx, project(), "u-1");
     await exec("delete from projects where id = $1", ["p-1"]);
     for (const t of ["interviewees", "claims", "interviews", "evidence"]) {
       expect(await exec(`select * from ${t}`)).toEqual([]);

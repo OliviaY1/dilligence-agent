@@ -31,9 +31,9 @@ export function allHypotheses(p: DiligenceProject): InvestmentHypothesis[] {
 /** Drop a project from the saved list. */
 export const withoutProject = (ps: DiligenceProject[], id: string) => ps.filter((p) => p.id !== id);
 
-/** Sample projects the consultant has not saved yet. */
+/** Sample projects the consultant has not saved yet (matched by company: saved copies get new ids). */
 export const missingSamples = (ps: DiligenceProject[]) =>
-  seedProjects().filter((s) => !ps.some((p) => p.id === s.id));
+  seedProjects().filter((s) => !ps.some((p) => p.company === s.company));
 
 // Opening Findings means the consultant is done with this round, so one
 // completed interview is enough to propose the next one.

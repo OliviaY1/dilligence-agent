@@ -1,16 +1,19 @@
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import express from "express";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { registerInterviewRoutes } from "./interviews";
+
+vi.mock("@clerk/backend", () => ({ verifyToken: async (token: string) => ({ sub: token }) }));
 
 describe("editing a sent interview's questions", () => {
   let server: Server;
   let base = "";
   const post = (path: string, body: unknown) =>
-    fetch(`${base}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    fetch(`${base}${path}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer user-a" }, body: JSON.stringify(body) });
 
   beforeAll(async () => {
+    process.env.CLERK_SECRET_KEY = "sk_test";
     const app = express();
     app.use(express.json());
     registerInterviewRoutes(app);

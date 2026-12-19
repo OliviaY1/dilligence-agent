@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { seedProjects } from "@/lib/mock-data";
 import { StoreProvider, useStore } from "@/lib/store";
 
+vi.mock("@clerk/react", () => ({ getToken: async () => "session-token" }));
+
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const sample = () => seedProjects().find((p) => p.id === "oakville")!;
@@ -18,10 +20,16 @@ async function mount(dbProjects: unknown[], stored: Record<string, string> = {})
     setItem: (k: string, v: string) => void mem.set(k, v),
     removeItem: (k: string) => void mem.delete(k),
   });
-  const calls: Array<{ method: string; url: string; body?: unknown }> = [];
+  const calls: Array<{ method: string; url: string; body?: unknown; auth?: string | null }> = [];
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
     const method = init?.method ?? "GET";
-    calls.push({ method, url, ...(init?.body ? { body: JSON.parse(String(init.body)) } : {}) });
+    const auth = new Headers(init?.headers).get("Authorization");
+    calls.push({
+      method,
+      url,
+      auth,
+      ...(init?.body ? { body: JSON.parse(String(init.body)) } : {}),
+    });
     return json(method === "GET" ? { projects: dbProjects } : { ok: true });
   });
   let store!: ReturnType<typeof useStore>;
@@ -70,5 +78,23 @@ describe("project store (database through /api/projects)", () => {
     await act(async () => store().removeProject("oakville"));
     await act(() => new Promise((r) => setTimeout(r, 0)));
     expect(calls.at(-1)).toMatchObject({ method: "DELETE", url: "/api/projects/oakville" });
+  });
+
+  it("sends the signed-in user's token with every request", async () => {
+    const { store, calls } = await mount([sample()]);
+    await act(async () => store().updateProject("oakville", (p) => ({ ...p, thesis: "x" })));
+    await act(() => new Promise((r) => setTimeout(r, 1100)));
+    expect(calls.map((c) => c.method)).toEqual(["GET", "PUT"]);
+    expect(calls.every((c) => c.auth === "Bearer session-token")).toBe(true);
+  });
+
+  it("gives each loaded sample its own id, once per company", async () => {
+    const { store } = await mount([]);
+    await act(async () => store().loadSamples());
+    await act(async () => store().loadSamples());
+    const ps = store().projects;
+    expect(ps.map((p) => p.company)).toEqual(seedProjects().map((p) => p.company));
+    for (const [i, p] of ps.entries())
+      expect(p.id).toMatch(new RegExp(`^${seedProjects()[i]!.id}-`));
   });
 });

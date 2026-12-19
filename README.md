@@ -66,13 +66,17 @@ CI runs the same checks on every push and pull request.
 
 ## Deployed setup
 
-The two parts deploy separately: the backend as a Node web service (`npm ci`, then `npm start`; it reads `PORT`), the frontend as a Cloudflare Worker named `diligence-frontend` (`bun run build`, then `npx wrangler deploy` in `frontend/`). Two settings connect them:
+The two parts deploy separately: the backend as a Node web service (`npm ci`, then `npm start`; it reads `PORT`), the frontend as a Cloudflare Worker named `diligence-frontend` (`bun run build`, then `npx wrangler deploy` in `frontend/`). These settings connect them:
 
 | Setting | Where | Value |
 |---|---|---|
 | `VITE_API_URL` | Frontend build environment | The backend's address, e.g. `https://diligence-api.onrender.com`. Built into the pages, so changing it needs a rebuild |
 | `FRONTEND_ORIGIN` | Backend environment | The frontend's address, e.g. `https://diligence-frontend.<subdomain>.workers.dev`, without a trailing slash. Only this site may call the API from a browser |
+| `CLERK_SECRET_KEY` | Backend environment (and local `.env`) | Clerk's secret key. Consultants sign in with Clerk; the backend checks the token each request sends in `Authorization` |
+| `VITE_CLERK_PUBLISHABLE_KEY` | Frontend build environment (and local `frontend/.env`) | The same Clerk app's publishable key. Built into the pages |
 
-Leave both unset locally: the Vite proxy keeps everything on one address.
+Leave `VITE_API_URL` and `FRONTEND_ORIGIN` unset locally: the Vite proxy keeps everything on one address. The Clerk keys are needed locally too.
 
-Every push to `main` deploys both once the checks pass (the `deploy` job in `.github/workflows/ci.yml`). It needs three repository secrets: `RENDER_DEPLOY_HOOK_URL`, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. To redeploy without a new commit, run the CI workflow on `main` from the Actions tab.
+Interview links need no sign-in. A link works for 24 hours or until its call ends, whichever comes first. Projects made before sign-in have no owner and nobody can open them until one is set: `update projects set owner = '<clerk user id>' where owner is null;`
+
+Every push to `main` deploys both once the checks pass (the `deploy` job in `.github/workflows/ci.yml`). It needs four repository secrets: `RENDER_DEPLOY_HOOK_URL`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `VITE_CLERK_PUBLISHABLE_KEY`. To redeploy without a new commit, run the CI workflow on `main` from the Actions tab.

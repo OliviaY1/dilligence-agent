@@ -1,3 +1,4 @@
+import { UserButton } from "@clerk/react";
 import { Link, useParams } from "@tanstack/react-router";
 import { CircleDollarSign, Compass, FolderKanban, Settings, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
@@ -59,6 +60,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link to="/settings" className={cn(navItem, "mt-auto")} activeProps={active}>
           <Settings className="size-4" /> Settings
         </Link>
+        {/* The account menu: signed-in email and Sign out. */}
+        <div className="px-2 pt-2">
+          <UserButton showName />
+        </div>
       </aside>
       <main className="min-w-0 flex-1 bg-background">
         <header className="no-print flex h-12 items-center justify-between border-b border-sidebar-border bg-sidebar px-4 md:hidden">
@@ -89,6 +94,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               <Settings className="size-4" />
             </Link>
+            <UserButton />
           </nav>
         </header>
         {error && (

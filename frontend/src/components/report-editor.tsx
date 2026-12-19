@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button, ConfirmDialog, Input, Select, Sheet, Textarea } from "@/components/ui-kit";
-import { apiUrl, readBackendJson } from "@/lib/backend";
+import { authFetch, readBackendJson } from "@/lib/backend";
 import { renderMarkdown } from "@/lib/markdown";
 import {
   downloadFile,
@@ -116,7 +116,7 @@ export function ReportEditor({
     setAdjusting(true);
     setAdjustError("");
     try {
-      const res = await fetch(apiUrl("/api/report-adjust"), {
+      const res = await authFetch("/api/report-adjust", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ projectId: project.id, markdown: draft.markdown, instruction }),
