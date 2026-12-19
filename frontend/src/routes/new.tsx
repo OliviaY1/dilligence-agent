@@ -26,9 +26,9 @@ export const Route = createFileRoute("/new")({
 });
 
 function NewDiligence() {
-  // The demo (Oakville Lakeshore Animal Hospital and its thesis) is filled in by default.
-  const [company, setCompany] = useState(OAKVILLE_COMPANY);
-  const [thesis, setThesis] = useState(OAKVILLE_THESIS);
+  // Empty by default; "Use sample" fills in the Oakville demo.
+  const [company, setCompany] = useState("");
+  const [thesis, setThesis] = useState("");
   const { addProject } = useStore();
   const navigate = useNavigate();
 
@@ -69,7 +69,12 @@ function NewDiligence() {
         <Card className="space-y-5 p-5">
           <div>
             <Label htmlFor="company">Target company</Label>
-            <Input id="company" value={company} onChange={(e) => setCompany(e.target.value)} />
+            <Input
+              id="company"
+              value={company}
+              placeholder="Type the company name, e.g. Maple Ridge Veterinary Group"
+              onChange={(e) => setCompany(e.target.value)}
+            />
           </div>
           <div>
             <Label htmlFor="thesis">Investment thesis</Label>
@@ -77,6 +82,11 @@ function NewDiligence() {
               id="thesis"
               rows={16}
               value={thesis}
+              placeholder={
+                "Type your investment thesis, one claim per line. For example:\n\n" +
+                "Client Loyalty: We believe pet owners stay for years because they trust its vets.\n" +
+                "Pricing Power: We believe it can raise prices 5% a year without losing clients."
+              }
               onChange={(e) => setThesis(e.target.value)}
               className="min-h-80 resize-y"
             />

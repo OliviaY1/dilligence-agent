@@ -5,7 +5,7 @@ import { AppShell, PageHeader } from "@/components/app-shell";
 import { fmtDate } from "@/components/status";
 import { Button, buttonVariants, ConfirmDialog, EmptyState } from "@/components/ui-kit";
 import { useStore } from "@/lib/store";
-import { allInterviews } from "@/lib/mock-service";
+import { allInterviews, missingSamples } from "@/lib/mock-service";
 import type { DiligenceProject, ProjectStatus } from "@/lib/types";
 
 export const Route = createFileRoute("/")({
@@ -109,9 +109,24 @@ function Projects() {
           )
         }
         actions={
-          <Link to="/new" className={buttonVariants({ size: "sm" })}>
-            <Plus /> New diligence
-          </Link>
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={loadSamples}
+              disabled={!hydrated || !missingSamples(projects).length}
+              title={
+                hydrated && !missingSamples(projects).length
+                  ? "The samples are already loaded"
+                  : undefined
+              }
+            >
+              Load samples
+            </Button>
+            <Link to="/new" className={buttonVariants({ size: "sm" })}>
+              <Plus /> New diligence
+            </Link>
+          </div>
         }
       />
       <div className="min-h-[calc(100vh-3rem)] bg-card">
