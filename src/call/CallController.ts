@@ -32,6 +32,8 @@ export interface CallConfig {
   avatarId: string | null;
   /** Where the avatar's video element goes. */
   mediaContainer: HTMLElement | null;
+  /** The interview link's id: the server serves the call's API only while it is live. */
+  interviewId: string;
 }
 
 export type CallQuestionStatus = "said" | "next" | "pending" | "removed";
@@ -88,8 +90,8 @@ const noUsage = (): CallUsage => ({
 });
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 
-async function fetchToken(): Promise<string> {
-  const res = await fetch(apiUrl("/api/token"));
+async function fetchToken(interviewId: string): Promise<string> {
+  const res = await fetch(apiUrl(`/api/token?interviewId=${encodeURIComponent(interviewId)}`));
   const body = (await res.json()) as { value?: string; error?: string };
   if (!res.ok || !body.value) throw new Error(body.error ?? `HTTP ${res.status}`);
   return body.value;
@@ -135,7 +137,7 @@ export class CallController {
     this.onChange = onChange;
     this.rows = config.questions.map((text) => this.row(text, false));
     this.client = new RealtimeClient({
-      tokenProvider: fetchToken,
+      tokenProvider: () => fetchToken(this.config.interviewId),
       instructionsProvider: () => this.config.instructions,
       speakFirst: true,
       endsSession: (reply) => saidLine(reply, this.config.closing),
@@ -348,6 +350,7 @@ export class CallController {
     this.claudeState = { status: "updating", detail: "" };
     this.emit();
     const result = await fetchQuestionChanges({
+      interviewId: this.config.interviewId,
       context: this.config.goal,
       audience: this.config.audience,
       asked: this.rows.filter((r) => r.status === "said").map((r) => r.text),
@@ -383,7 +386,7 @@ export class CallController {
     this.avatarState = { status: "starting", detail: "", room: "" };
     this.emit();
     try {
-      const link = await AvatarLink.start(avatarId, {
+      const link = await AvatarLink.start(avatarId, this.config.interviewId, {
         mediaContainer: container,
         onPlaybackFinished: () => this.client.notifyAvatarPlaybackFinished(),
         onEnded: (reason) => void this.closeAvatar("error", `${reason} — audio continues locally`),

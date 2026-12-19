@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { apiUrl, readBackendJson } from "@/lib/backend";
+import { authFetch, readBackendJson } from "@/lib/backend";
 
 /** One GET /api/usage row: spend for one project, source and model (server/usage.ts). */
 export interface UsageRow {
@@ -20,7 +20,7 @@ export function useUsage() {
   const [error, setError] = useState("");
   useEffect(() => {
     let live = true;
-    fetch(apiUrl("/api/usage"))
+    authFetch("/api/usage")
       .then(async (res) => {
         const body = await readBackendJson<{ rows?: UsageRow[]; error?: string }>(res);
         if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`);

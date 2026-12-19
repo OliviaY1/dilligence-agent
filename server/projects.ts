@@ -19,6 +19,7 @@ import {
   validationResult,
   type ValidationReply,
 } from "../frontend/src/lib/validation-request";
+import { requireUser } from "./auth";
 import { db, type Exec, type Transact } from "./db";
 import { callUsageRows, recordUsage, type CallUsage } from "./usage";
 import { validateThesis } from "./validation";
@@ -28,9 +29,9 @@ export type { Exec, Transact };
 /**
  * Projects in Supabase Postgres (supabase/migrations/*_init.sql).
  *
- *   GET    /api/projects       every project, rebuilt from its rows
- *   PUT    /api/projects/:id   save one whole project (one transaction)
- *   DELETE /api/projects/:id   delete it (the database cascades to its rows)
+ *   GET    /api/projects       the signed-in user's projects, rebuilt from their rows
+ *   PUT    /api/projects/:id   save one whole project (one transaction); 403 if another user's
+ *   DELETE /api/projects/:id   delete it (the database cascades to its rows); 403 if another user's
  *
  * The dashboard works on whole DiligenceProject objects. A save splits one into
  * rows (toRows) and a load rebuilds it (fromRows). State with no table of its
@@ -230,12 +231,17 @@ export function fromRows(r: Rows): DiligenceProject {
 const insertAll = (table: string) =>
   `insert into ${table} select * from jsonb_populate_recordset(null::${table}, $1::text::jsonb)`;
 
-export async function saveProject(tx: Transact, p: DiligenceProject): Promise<void> {
-  await tx((exec) => writeProject(exec, p));
+/** Save as `owner`, who becomes the owner of a new project. False (nothing written) if another user owns it. */
+export async function saveProject(tx: Transact, p: DiligenceProject, owner: string): Promise<boolean> {
+  return tx((exec) => writeProject(exec, p, owner));
 }
 
-/** Save inside an open transaction; locks the project row first (see lockProject). */
-async function writeProject(exec: Exec, incoming: DiligenceProject): Promise<void> {
+/**
+ * Save inside an open transaction; locks the project row first (see lockProject).
+ * With `owner`, writes only a new project or one `owner` owns; without (the server
+ * itself, after a call), any project. False if nothing was written.
+ */
+async function writeProject(exec: Exec, incoming: DiligenceProject, owner?: string): Promise<boolean> {
   await lockProject(exec, incoming.id);
   // A browser that has not seen the newest validation (e.g. the one run after a call) must not undo it.
   const [cur] = await loadProjects(exec, incoming.id);
@@ -244,13 +250,17 @@ async function writeProject(exec: Exec, incoming: DiligenceProject): Promise<voi
     ? { ...incoming, thesisValidation: newer }
     : incoming;
   const r = toRows(p);
-  await exec(
-    `insert into projects (id, company, thesis, status, workspace, updated_at)
-     values ($1, $2, $3, $4, $5::text::jsonb, $6::timestamptz)
+  // The owner check is in the upsert itself, so two users saving a new id at once cannot both win.
+  const written = await exec(
+    `insert into projects (id, company, thesis, status, workspace, updated_at, owner)
+     values ($1, $2, $3, $4, $5::text::jsonb, $6::timestamptz, $7)
      on conflict (id) do update set company = excluded.company, thesis = excluded.thesis,
-       status = excluded.status, workspace = excluded.workspace, updated_at = excluded.updated_at`,
-    [r.project.id, r.project.company, r.project.thesis, r.project.status, JSON.stringify(r.project.workspace), r.project.updated_at],
+       status = excluded.status, workspace = excluded.workspace, updated_at = excluded.updated_at
+     where $7::text is null or projects.owner = $7
+     returning 1`,
+    [r.project.id, r.project.company, r.project.thesis, r.project.status, JSON.stringify(r.project.workspace), r.project.updated_at, owner ?? null],
   );
+  if (!written.length) return false;
   // Replace the children: the project object is the whole truth for its rows.
   for (const table of ["evidence", "interviews", "claims", "interviewees"]) {
     await exec(`delete from ${table} where project_id = $1`, [p.id]);
@@ -264,24 +274,26 @@ async function writeProject(exec: Exec, incoming: DiligenceProject): Promise<voi
      from jsonb_populate_recordset(null::evidence, $1::text::jsonb)`,
     [JSON.stringify(r.evidence)],
   );
+  return true;
 }
 
 /** Writes to one project wait for each other (no-op for a project not saved yet). */
 const lockProject = (exec: Exec, id: string) => exec("select 1 from projects where id = $1 for update", [id]);
 
-/** Every project, or just the one with `id`. */
-export async function loadProjects(exec: Exec, id?: string): Promise<DiligenceProject[]> {
-  const where = id ? " where project_id = $1" : "";
-  const args = id ? [id] : [];
+/** The one project with `id`, or every project of `owner`, or (neither) every project. */
+export async function loadProjects(exec: Exec, id?: string, owner?: string): Promise<DiligenceProject[]> {
+  const mine = id ? " where id = $1" : owner ? " where owner = $1" : "";
+  const where = mine && ` where project_id in (select id from projects${mine})`;
+  const args = id ? [id] : owner ? [owner] : [];
   const [projects, interviewees, claims, interviews, evidence] = await Promise.all([
-    exec(`select * from projects${id ? " where id = $1" : ""} order by updated_at desc`, args),
+    exec(`select * from projects${mine} order by updated_at desc`, args),
     exec(`select * from interviewees${where}`, args),
     exec(`select * from claims${where}`, args),
     exec(`select * from interviews${where}`, args),
     exec(`select * from evidence${where} order by id`, args),
   ]);
   const of = <T extends { project_id: string }>(rows: T[], id: string) => rows.filter((x) => x.project_id === id);
-  // shortcut: loads every project on each request; filter by user or page it once there are many.
+  // shortcut: loads all of a user's projects on each request; page it once one user has many.
   return projects.map((project) =>
     fromRows({
       project,
@@ -333,21 +345,22 @@ export async function finishInterview(
 }
 
 const NO_DB = { error: "No DATABASE_URL in .env (Supabase → Connect → Session pooler)." };
+const NOT_YOURS = { error: "This project belongs to another user." };
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 export function registerProjectRoutes(app: Express): void {
-  app.get("/api/projects", async (_req, res) => {
+  app.get("/api/projects", requireUser, async (_req, res) => {
     const d = db();
     if (!d) return res.status(503).json(NO_DB);
     try {
-      return res.json({ projects: await loadProjects(d.exec) });
+      return res.json({ projects: await loadProjects(d.exec, undefined, res.locals.userId) });
     } catch (err) {
       console.error("load projects error:", err);
       return res.status(500).json({ error: errText(err) });
     }
   });
 
-  app.put("/api/projects/:id", async (req, res) => {
+  app.put("/api/projects/:id", requireUser, async (req, res) => {
     const d = db();
     if (!d) return res.status(503).json(NO_DB);
     const p = req.body as DiligenceProject | undefined;
@@ -355,7 +368,7 @@ export function registerProjectRoutes(app: Express): void {
       return res.status(400).json({ error: "Body must be the project, with the id from the URL." });
     }
     try {
-      await saveProject(d.tx, p);
+      if (!(await saveProject(d.tx, p, res.locals.userId))) return res.status(403).json(NOT_YOURS);
       return res.json({ ok: true });
     } catch (err) {
       console.error("save project error:", err);
@@ -363,11 +376,13 @@ export function registerProjectRoutes(app: Express): void {
     }
   });
 
-  app.delete("/api/projects/:id", async (req, res) => {
+  app.delete("/api/projects/:id", requireUser, async (req, res) => {
     const d = db();
     if (!d) return res.status(503).json(NO_DB);
     try {
-      await d.exec("delete from projects where id = $1", [req.params.id]);
+      const [row] = await d.exec("select owner from projects where id = $1", [req.params.id]);
+      if (row && row.owner !== res.locals.userId) return res.status(403).json(NOT_YOURS);
+      await d.exec("delete from projects where id = $1 and owner = $2", [req.params.id, res.locals.userId]);
       return res.json({ ok: true });
     } catch (err) {
       console.error("delete project error:", err);

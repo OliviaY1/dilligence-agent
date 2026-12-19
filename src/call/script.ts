@@ -32,6 +32,7 @@ export interface QuestionChangeResult {
 
 /** POST /api/questions: what to add to / remove from the unasked questions. Never throws. */
 export async function fetchQuestionChanges(payload: {
+  interviewId: string;
   context: string;
   audience: Audience;
   asked: string[];

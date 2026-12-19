@@ -48,8 +48,6 @@ function IntervieweePage() {
         const body = await readBackendJson<Loaded & { error?: string }>(res);
         if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
         setInfo(body);
-        // Reopening a finished interview shows how it ended.
-        if (body.state?.phase === "ended") setSt(body.state);
       })
       .catch((e) => setLoadError(e instanceof Error ? e.message : String(e)));
   }, [sessionId]);
@@ -79,17 +77,20 @@ function IntervieweePage() {
     [sessionId],
   );
 
-  // The consultant can end the call from their tab.
+  // The consultant can end the call from their tab. Polls the link itself: watching
+  // the live stream is for the signed-in project owner only.
   useEffect(() => {
-    const es = new EventSource(apiUrl(`/api/interviews/${sessionId}/events`));
-    es.onmessage = (ev) => {
-      const s = JSON.parse(ev.data as string) as InterviewSnapshot;
+    const t = setInterval(async () => {
+      const res = await fetch(apiUrl(`/api/interviews/${sessionId}`)).catch(() => null);
+      if (res?.status === 410) return clearInterval(t); // the call ended or the link expired
+      if (!res?.ok) return;
+      const s = (await res.json()) as InterviewSnapshot;
       if (s.endRequested) void ctrl.current?.stop();
       // Questions edited before the call started: start with the new ones.
       const qs = s.questions;
       if (qs && !ctrl.current) setInfo((i) => (i ? { ...i, config: { ...i.config, questions: qs } } : i));
-    };
-    return () => es.close();
+    }, 2000);
+    return () => clearInterval(t);
   }, [sessionId]);
 
   useEffect(() => {
@@ -109,13 +110,13 @@ function IntervieweePage() {
     if (!info) return;
     const old = ctrl.current;
     if (old) await old.dispose();
-    const c = new CallController({ ...info.config, mediaContainer: mediaRef.current }, (s) => {
+    const c = new CallController({ ...info.config, interviewId: sessionId, mediaContainer: mediaRef.current }, (s) => {
       setSt(s);
       publish(s);
     });
     ctrl.current = c;
     await c.start();
-  }, [info, publish]);
+  }, [info, publish, sessionId]);
 
   const name = info?.display.interviewerName || info?.config.name || "Interviewer";
   const phase = st?.phase ?? "idle";

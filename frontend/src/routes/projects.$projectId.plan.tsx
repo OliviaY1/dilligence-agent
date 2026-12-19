@@ -31,7 +31,7 @@ import { useProject } from "@/lib/store";
 import { useRoundView } from "@/lib/round-view";
 import type { DiligenceProject, PlanExpert } from "@/lib/types";
 import { withInitialQuestions } from "@/lib/initial-questions";
-import { apiUrl } from "@/lib/backend";
+import { authFetch } from "@/lib/backend";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/projects/$projectId/plan")({
@@ -95,7 +95,7 @@ function PlanPage() {
       (i) => i.expertId === expertId && i.status === "Not Started" && i.sessionId,
     );
     if (iv)
-      void fetch(apiUrl(`/api/interviews/${iv.sessionId}/questions`), {
+      void authFetch(`/api/interviews/${iv.sessionId}/questions`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

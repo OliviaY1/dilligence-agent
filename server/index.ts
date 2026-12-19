@@ -3,7 +3,7 @@ import express from "express";
 import dotenv from "dotenv";
 import { HttpError, loadLiveKitConfig, startAvatar, stopAvatar } from "./avatar";
 import { allowOrigin } from "./cors";
-import { registerInterviewRoutes } from "./interviews";
+import { registerInterviewRoutes, requireInterview } from "./interviews";
 import { migrate } from "./migrate";
 import { registerProjectRoutes } from "./projects";
 import { registerUsageRoute } from "./usage";
@@ -79,12 +79,12 @@ const AUDIENCE_STYLE: Record<string, string> = {
 };
 
 /**
- * POST /api/questions  { context, asked: string[], remaining: string[], transcript }
+ * POST /api/questions  { interviewId, context, asked: string[], remaining: string[], transcript }
  *   -> { add: string[], remove: string[] }
  *
  * The Anthropic key stays here, on the server, like the Boson key.
  */
-app.post("/api/questions", async (req, res) => {
+app.post("/api/questions", requireInterview, async (req, res) => {
   if (!ANTHROPIC_API_KEY) {
     return res.status(500).json({ error: "No ANTHROPIC_API_KEY in .env." });
   }
@@ -162,8 +162,8 @@ app.post("/api/questions", async (req, res) => {
   }
 });
 
-/** GET /api/token: mint a short-lived ephemeral key so the real key never reaches the browser. */
-app.get("/api/token", async (_req, res) => {
+/** GET /api/token?interviewId=…: mint a short-lived ephemeral key so the real key never reaches the browser. */
+app.get("/api/token", requireInterview, async (_req, res) => {
   if (!BOSON_API_KEY) {
     return res.status(500).json({
       error:
@@ -231,14 +231,14 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
 }
 
 /**
- * POST /api/avatar/start  { avatarId? }
+ * POST /api/avatar/start  { interviewId, avatarId? }
  *   -> { sessionId, url, roomName, token, avatarIdentity, publisherIdentity, ... }
  *
  * Creates a LiveKit room, mints the avatar's and the browser's tokens, and
  * starts a Boson avatar session in that room. The browser then joins with
  * `token` and streams Higgs Realtime's audio to the avatar.
  */
-app.post("/api/avatar/start", async (req, res) => {
+app.post("/api/avatar/start", requireInterview, async (req, res) => {
   const livekit = loadLiveKitConfig();
   if (!BOSON_API_KEY) return res.status(500).json({ error: "No BOSON_API_KEY in .env." });
   if (!livekit) {
@@ -267,8 +267,8 @@ app.post("/api/avatar/start", async (req, res) => {
   }
 });
 
-/** POST /api/avatar/stop  { sessionId } — DELETE /v1/avatar/sessions/{id}. */
-app.post("/api/avatar/stop", async (req, res) => {
+/** POST /api/avatar/stop  { interviewId, sessionId } — DELETE /v1/avatar/sessions/{id}. */
+app.post("/api/avatar/stop", requireInterview, async (req, res) => {
   const sessionId = String(req.body?.sessionId ?? "");
   if (!BOSON_API_KEY || !sessionId) return res.status(400).json({ error: "sessionId required" });
   try {

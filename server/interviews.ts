@@ -1,16 +1,22 @@
 import { randomBytes } from "node:crypto";
-import type { Express, Response } from "express";
+import type { Express, Request, RequestHandler, Response } from "express";
+import { requireUser, userOf } from "./auth";
+import { db } from "./db";
 import { finishInterview } from "./projects";
 
 /**
  * Interview sessions shared between two tabs:
  *
- *   consultant  POST /api/interviews          create a session (the call's config)
- *               GET  /api/interviews/:id/events   watch it live (Server-Sent Events)
- *               POST /api/interviews/:id/end      ask the interviewee's tab to hang up
- *   interviewee GET  /api/interviews/:id          load the config, then run the call
- *               POST /api/interviews/:id/state    publish the call's state as it changes
- *               GET  /api/interviews/:id/events   (also) hear the consultant's "end"
+ *   consultant  POST /api/interviews              create a session for a project they own
+ *   (signed in, GET  /api/interviews/:id/events   watch it live (Server-Sent Events)
+ *    owner)     POST /api/interviews/:id/end      ask the interviewee's tab to hang up
+ *               POST /api/interviews/:id/questions  edit the questions before the call starts
+ *   interviewee GET  /api/interviews/:id          load the config (and see "end"), then run the call
+ *   (the link)  POST /api/interviews/:id/state    publish the call's state as it changes
+ *
+ * The link needs no sign-in. It works for 24 hours or until the call ends,
+ * whichever comes first; requireInterview applies the same rule to the call's
+ * own API (token, avatar, question updates).
  *
  * The call itself (microphone, Higgs Realtime, avatar audio) runs in the
  * interviewee's tab; this relays it, and when the call ends it saves the
@@ -28,6 +34,8 @@ interface Session {
   state: unknown;
   endRequested: boolean;
   watchers: Set<Response>;
+  /** The Clerk user who created it, the project's owner. */
+  owner: string;
   /** Where the call is saved when it ends (sent by the consultant's tab). */
   projectId: string;
   interviewId: string;
@@ -44,15 +52,49 @@ function snapshot(s: Session) {
 
 const phaseOf = (s: Session) => (s.state as { phase?: string } | null)?.phase ?? "idle";
 
+const LINK_TTL_MS = 24 * 60 * 60 * 1000;
+const expired = (s: Session) => phaseOf(s) === "ended" || Date.now() - s.createdAt > LINK_TTL_MS;
+
+/** The session for an interviewee's request, or undefined after answering 404 / 410. */
+function openLink(id: unknown, res: Response): Session | undefined {
+  const s = sessions.get(String(id ?? ""));
+  if (!s) res.status(404).json({ error: "This interview link is not valid (or the server restarted)." });
+  else if (expired(s)) res.status(410).json({ error: "This interview link has expired." });
+  else return s;
+}
+
+/** For the call's API: `interviewId` (body or query) must name a live link. */
+export const requireInterview: RequestHandler = (req, res, next) => {
+  if (openLink(req.body?.interviewId ?? req.query.interviewId, res)) next();
+};
+
+/** The session for its owner's request (after requireUser), or undefined after answering 404 / 403. */
+function ownSession(req: Request, res: Response): Session | undefined {
+  const s = sessions.get(String(req.params.id));
+  if (!s) res.status(404).json({ error: "unknown interview" });
+  else if (s.owner !== res.locals.userId) res.status(403).json({ error: "This interview belongs to another user." });
+  else return s;
+}
+
 function broadcast(s: Session): void {
   const data = `data: ${JSON.stringify(snapshot(s))}\n\n`;
   for (const res of s.watchers) res.write(data);
 }
 
 export function registerInterviewRoutes(app: Express): void {
-  app.post("/api/interviews", (req, res) => {
+  app.post("/api/interviews", requireUser, async (req, res) => {
     const { config, display, projectId, interviewId } = req.body ?? {};
     if (!config) return res.status(400).json({ error: "config required" });
+    // The call is saved into projectId when it ends, so it must be the user's own project.
+    const d = db();
+    if (projectId && d) {
+      try {
+        const [row] = await d.exec("select owner from projects where id = $1", [String(projectId)]);
+        if (row?.owner !== res.locals.userId) return res.status(403).json({ error: "This project belongs to another user." });
+      } catch (err) {
+        return res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+      }
+    }
     if (sessions.size >= MAX_SESSIONS) {
       const oldest = [...sessions.values()].sort((a, b) => a.createdAt - b.createdAt)[0];
       if (oldest) sessions.delete(oldest.id);
@@ -66,6 +108,7 @@ export function registerInterviewRoutes(app: Express): void {
       state: null,
       endRequested: false,
       watchers: new Set(),
+      owner: res.locals.userId,
       projectId: String(projectId ?? ""),
       interviewId: String(interviewId ?? ""),
       saved: false,
@@ -73,15 +116,17 @@ export function registerInterviewRoutes(app: Express): void {
     return res.json({ id });
   });
 
-  app.get("/api/interviews/:id", (req, res) => {
+  app.get("/api/interviews/:id", async (req, res) => {
+    // The owner's dashboard keeps reading how the call went after the link expires.
     const s = sessions.get(req.params.id);
-    if (!s) return res.status(404).json({ error: "This interview link is not valid (or the server restarted)." });
-    return res.json({ ...snapshot(s), config: s.config });
+    const owner = s && expired(s) && (await userOf(req)) === s.owner;
+    if (!owner && !openLink(req.params.id, res)) return;
+    return res.json({ ...snapshot(s!), config: s!.config });
   });
 
   app.post("/api/interviews/:id/state", (req, res) => {
-    const s = sessions.get(req.params.id);
-    if (!s) return res.status(404).json({ error: "unknown interview" });
+    const s = openLink(req.params.id, res);
+    if (!s) return;
     s.state = req.body?.state ?? null;
     broadcast(s);
     const st = s.state as Parameters<typeof finishInterview>[2] | null;
@@ -94,9 +139,9 @@ export function registerInterviewRoutes(app: Express): void {
   });
 
   // The consultant edited questions after sending the link: the call uses them if it has not started.
-  app.post("/api/interviews/:id/questions", (req, res) => {
-    const s = sessions.get(req.params.id);
-    if (!s) return res.status(404).json({ error: "unknown interview" });
+  app.post("/api/interviews/:id/questions", requireUser, (req, res) => {
+    const s = ownSession(req, res);
+    if (!s) return;
     const q: unknown = req.body?.questions;
     if (!Array.isArray(q) || !q.every((x) => typeof x === "string" && x.trim())) {
       return res.status(400).json({ error: "questions must be non-empty strings" });
@@ -107,17 +152,17 @@ export function registerInterviewRoutes(app: Express): void {
     return res.json({ ok: true });
   });
 
-  app.post("/api/interviews/:id/end", (req, res) => {
-    const s = sessions.get(req.params.id);
-    if (!s) return res.status(404).json({ error: "unknown interview" });
+  app.post("/api/interviews/:id/end", requireUser, (req, res) => {
+    const s = ownSession(req, res);
+    if (!s) return;
     s.endRequested = true;
     broadcast(s);
     return res.json({ ok: true });
   });
 
-  app.get("/api/interviews/:id/events", (req, res) => {
-    const s = sessions.get(req.params.id);
-    if (!s) return res.status(404).end();
+  app.get("/api/interviews/:id/events", requireUser, (req, res) => {
+    const s = ownSession(req, res);
+    if (!s) return;
     res.writeHead(200, {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache",

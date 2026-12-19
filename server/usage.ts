@@ -1,11 +1,13 @@
 import type { Express } from "express";
+import { requireUser } from "./auth";
 import { db, type Exec } from "./db";
 
 /**
  * What the paid APIs cost, recorded per project in api_usage
  * (supabase/migrations/*_api_usage.sql).
  *
- *   GET /api/usage   spend per project, source and model (the dashboard sums it)
+ *   GET /api/usage   spend on the signed-in user's projects, per project, source and model
+ *                    (the dashboard sums it; a deleted project's spend no longer shows)
  *
  * Claude calls are recorded on the server from the reply's `usage`. A live
  * call's Boson voice, transcription, avatar and Haiku question updates are
@@ -107,7 +109,7 @@ export async function recordUsage(projectId: string | null | undefined, rows: Us
 }
 
 export function registerUsageRoute(app: Express): void {
-  app.get("/api/usage", async (_req, res) => {
+  app.get("/api/usage", requireUser, async (_req, res) => {
     const d = db();
     if (!d) return res.status(503).json({ error: "No DATABASE_URL in .env." });
     try {
@@ -116,7 +118,9 @@ export function registerUsageRoute(app: Express): void {
                 sum(input_tokens)::float8 as "inputTokens", sum(output_tokens)::float8 as "outputTokens",
                 sum(minutes)::float8 as minutes, sum(cost_usd)::float8 as "costUsd",
                 bool_or(cost_usd is null) as unpriced
-           from api_usage group by 1, 2, 3 order by "costUsd" desc nulls last`,
+           from api_usage where project_id in (select id from projects where owner = $1)
+          group by 1, 2, 3 order by "costUsd" desc nulls last`,
+        [res.locals.userId],
       );
       return res.json({ rows });
     } catch (err) {

@@ -5,8 +5,10 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  useLocation,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
+import { ClerkProvider, Show, SignIn } from "@clerk/react";
 import type { ReactNode } from "react";
 
 import appCss from "../styles.css?url";
@@ -132,12 +134,30 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
-  return (
+  // The interviewee's link opens without signing in; everything else is for signed-in consultants.
+  const interviewee = useLocation({ select: (l) => l.pathname.startsWith("/interview/") });
+  const app = (
     // Required: nested routes render in <Outlet />. Removing it breaks all child routes.
     <StoreProvider>
       <RoundViewProvider>
         <Outlet />
       </RoundViewProvider>
     </StoreProvider>
+  );
+  return (
+    <ClerkProvider publishableKey={import.meta.env["VITE_CLERK_PUBLISHABLE_KEY"]}>
+      {interviewee ? (
+        app
+      ) : (
+        <>
+          <Show when="signed-in">{app}</Show>
+          <Show when="signed-out">
+            <div className="flex min-h-screen items-center justify-center bg-background px-4">
+              <SignIn routing="hash" />
+            </div>
+          </Show>
+        </>
+      )}
+    </ClerkProvider>
   );
 }

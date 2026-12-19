@@ -113,6 +113,7 @@ export class AvatarLink {
   private readonly avatarIdentity: string;
   private readonly room: LkRoom;
   private readonly cb: AvatarCallbacks;
+  private readonly interviewId: string;
   private readonly elements: HTMLMediaElement[] = [];
 
   /** The open byte stream for the current utterance, if any. */
@@ -125,7 +126,8 @@ export class AvatarLink {
   private clearWaiters: Array<(ms: number | null) => void> = [];
   private closed = false;
 
-  private constructor(start: StartResponse, room: LkRoom, cb: AvatarCallbacks) {
+  private constructor(start: StartResponse, room: LkRoom, cb: AvatarCallbacks, interviewId: string) {
+    this.interviewId = interviewId;
     this.sessionId = start.sessionId;
     this.roomName = start.roomName;
     this.avatarIdentity = start.avatarIdentity;
@@ -137,11 +139,11 @@ export class AvatarLink {
    * Start an avatar session (server: room + tokens + Boson session), join the
    * room, and wait until the avatar's audio track is playing here.
    */
-  static async start(avatarId: string, cb: AvatarCallbacks): Promise<AvatarLink> {
+  static async start(avatarId: string, interviewId: string, cb: AvatarCallbacks): Promise<AvatarLink> {
     const res = await fetch(apiUrl("/api/avatar/start"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ avatarId }),
+      body: JSON.stringify({ avatarId, interviewId }),
     });
     const start = (await res.json()) as StartResponse;
     if (!res.ok) throw new Error(start.error ?? `avatar start HTTP ${res.status}`);
@@ -150,11 +152,11 @@ export class AvatarLink {
     try {
       lk = await loadLiveKit();
     } catch (e) {
-      await stopSession(start.sessionId);
+      await stopSession(start.sessionId, interviewId);
       throw e;
     }
     const room = new lk.Room({ adaptiveStream: true });
-    const link = new AvatarLink(start, room, cb);
+    const link = new AvatarLink(start, room, cb, interviewId);
     try {
       await link.join(lk, start);
     } catch (e) {
@@ -294,7 +296,7 @@ export class AvatarLink {
     this.closed = true;
     // End the Boson session first: when the tab is closing, only requests sent
     // right away (keepalive) are guaranteed to go out.
-    const stopped = stopSession(this.sessionId);
+    const stopped = stopSession(this.sessionId, this.interviewId);
     this.generation++;
     for (const resolve of this.clearWaiters.splice(0)) resolve(null);
     await this.writer?.close().catch(() => undefined);
@@ -305,11 +307,11 @@ export class AvatarLink {
   }
 }
 
-async function stopSession(sessionId: string): Promise<void> {
+async function stopSession(sessionId: string, interviewId: string): Promise<void> {
   await fetch(apiUrl("/api/avatar/stop"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ sessionId }),
+    body: JSON.stringify({ sessionId, interviewId }),
     keepalive: true,
   }).catch(() => undefined);
 }
