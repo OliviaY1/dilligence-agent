@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diligence Live beta</title>
+<meta name="claude:search" content="The public home of the Diligence Live beta, an AI-run expert interview tool for investment due diligence. Visitors watch the promotional video, watch six short tutorial videos recorded from the live demo, one per step, pick a setup guide (use the hosted website or deploy it yourself), switch between the consultant and interviewee journey diagrams, explore an interactive architecture diagram, read the docs, and learn how to report bugs. Steel-blue bands with a faint tiled grid, cream and sand sections; a product landing page plus wiki-style docs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+/* In a narrow window or side panel (640-1099px), keep the desktop layout and scale it down to fit, instead of switching to the phone layout. Phones (<640px) keep the phone layout. */
+{const fit=()=>{const w=innerWidth;document.documentElement.style.zoom=(w>=640&&w<1100)?String(w/1100):""};fit();addEventListener("resize",fit)}
+</script>
+<style>
+/* Palette from the brief: steel #7895B2 · mist #AEBDCA · sand #E8DFCA · cream #F5EFE6. Ink and deep steel are derived for readable text. */
+:root{color-scheme:light dark;--bg:light-dark(#F5EFE6,#121A23);--sand:light-dark(#E8DFCA,#18222D);--card:light-dark(#FFFDF8,#1C2733);--ink:light-dark(#1C2836,#EEE7DA);--muted:light-dark(#4F5E6F,#A8B5C2);--line:light-dark(#D9D0BD,#2D3B4A);--mist:light-dark(#AEBDCA,#3A4D62);--steel:#7895B2;--deep:light-dark(#3D5878,#BFD0E0);--on-deep:light-dark(#FFFFFF,#121A23);--hero:light-dark(#3D5878,#2A3F57);--hero-ink:light-dark(#FFFFFF,#F1EADD);--gl:light-dark(rgb(255 255 255/.09),rgb(255 255 255/.06));--gt:light-dark(rgb(255 255 255/.08),rgb(255 255 255/.07));--ok:light-dark(#3B7156,#86C09D);--bad:light-dark(#A1433E,#E58F88);--sans:"Schibsted Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{line-height:1.08;margin:0;letter-spacing:-0.015em;font-weight:700}h2{font-size:clamp(26px,3vw,34px)}h3{font-size:18px;line-height:1.25}p{margin:0 0 1em}
+a{color:var(--deep);text-underline-offset:3px}img{max-width:100%;height:auto;display:block}pre,.scroll{overflow-x:auto}code{font:0.9em var(--mono);overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--steel);outline-offset:2px;border-radius:6px}
+.band{padding-block:clamp(48px,5.5vw,80px);padding-inline:max(5vw,16px)}.wrap{max-width:1240px;margin-inline:auto}
+.lede{font-size:clamp(15.5px,1.3vw,17px);color:var(--muted);max-width:56ch}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 18px;border-radius:999px;font:600 15px var(--sans);text-decoration:none;border:1.5px solid transparent;cursor:pointer;transition:transform .2s,background .2s,color .2s}
+.btn:hover{transform:translateY(-1px)}.btn.solid{background:var(--deep);color:var(--on-deep)}.btn.ghost{border-color:currentColor;color:inherit;background:transparent}.btn.missing{outline:2px dashed var(--bad);outline-offset:3px}
+.todo{display:inline;padding:1px 8px;border:1.5px dashed var(--bad);border-radius:6px;color:var(--bad);font-weight:600;font-size:.92em;text-decoration:none}
+/* shared: browser frame around screenshots, faint tiled grid on steel bands */
+.frame{background:#F8FAFC;border-radius:14px;overflow:hidden;box-shadow:0 1px 0 rgb(20 32 48/.06),0 30px 60px -24px rgb(20 32 48/.45);color-scheme:light}
+.chrome{display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;background:#EEF1F5;border-bottom:1px solid #E2E6EC}
+.chrome i{width:10px;height:10px;border-radius:50%;background:#CDD3DB}.chrome span{margin-left:10px;font:500 12.5px var(--sans);color:#5A6878;background:#fff;border-radius:6px;padding:3px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tiles{position:absolute;inset:0;pointer-events:none;--g:56px;background-image:linear-gradient(var(--gl) 1px,transparent 1px),linear-gradient(90deg,var(--gl) 1px,transparent 1px);background-size:var(--g) var(--g);-webkit-mask-image:radial-gradient(120% 90% at 70% 20%,#000 35%,transparent 85%);mask-image:radial-gradient(120% 90% at 70% 20%,#000 35%,transparent 85%)}
+.tiles b{position:absolute;left:calc(var(--c)*var(--g) + 1px);top:calc(var(--r)*var(--g) + 1px);width:calc(var(--g) - 1px);height:calc(var(--g) - 1px);background:var(--gt)}
+.tiles b.d{background:light-dark(rgb(20 32 48/.07),rgb(0 0 0/.18))}.tiles b.p{animation:tile 7s ease-in-out infinite}
+@keyframes tile{0%,100%{opacity:1}50%{opacity:.15}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<style>
+.nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:16px;height:64px;padding-inline:max(5vw,16px);max-width:calc(1240px + 10vw)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:var(--ink);text-decoration:none;flex:none}.brand svg{width:30px;height:30px;flex:none}
+.links{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.links a{flex:none;padding:8px 10px;border-radius:999px;color:var(--muted);text-decoration:none;font-weight:500;font-size:14.5px;transition:color .2s,background .2s}
+.links a:hover,.links a[aria-current=true]{color:var(--ink);background:var(--sand)}
+.nav .btn{min-height:38px;font-size:14.5px;padding:0 16px;flex:none}
+@media(max-width:639px){.nav .wrap{flex-wrap:wrap;height:auto;padding-block:10px;gap:8px}.links{order:3;width:100%;margin:0}.nav .btn{margin-left:auto}}
+</style>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Diligence Live home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#7895B2"/><path d="M9 20.5c0-4 2-7 5.5-8.5l.8 1.6c-2 1-3 2.5-3.1 4.1h2.4v5.3H9zm8.6 0c0-4 2-7 5.5-8.5l.8 1.6c-2 1-3 2.5-3.1 4.1h2.4v5.3h-5.6z" fill="#F5EFE6"/></svg>Diligence Live</a>
+    <nav class="links" aria-label="Sections">
+      <a href="#watch">Watch</a><a href="#tour">Tutorial</a><a href="#setup">Setup</a><a href="#how">User journeys</a><a href="#docs">Docs</a><a href="#architecture">Architecture</a><a href="#contribute">Contribute</a>
+    </nav>
+    <a class="btn solid" data-link="app" href="https://diligence-frontend.dilligence-agent.workers.dev/">Try the demo</a>
+  </div>
+</header>
+
+<main id="home">
+
+<!-- ============ HERO ============ -->
+<style>
+.hero{position:relative;background:var(--hero);color:var(--hero-ink);padding:clamp(48px,7vw,96px) max(5vw,16px) 0;overflow:hidden}
+.hero .wrap{position:relative;text-align:center}
+.hero h1{font-size:clamp(34px,4.4vw,52px);line-height:1.02;letter-spacing:-0.03em;font-weight:800;max-width:20ch;margin-inline:auto}
+.hero .lede{color:var(--hero-ink);opacity:.86;margin:20px auto 28px;max-width:46ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.hero .btn.solid{background:light-dark(#F5EFE6,#F1EADD);color:#142030}.hero .btn.solid:hover{background:#FFFFFF}.hero .btn.big{min-height:54px;padding:0 30px;gap:10px;font-size:17px;font-weight:700;box-shadow:0 16px 36px -12px rgb(6 12 22/.6),0 0 0 6px rgb(255 255 255/.12)}.hero .btn.big svg{width:18px;height:18px;transition:transform .2s}.hero .btn.big:hover svg{transform:translateX(3px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:center;margin:24px 0 0;padding:0;list-style:none}
+.chips li{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:500;opacity:.88}
+.chips li::before{content:"";width:5px;height:10px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-4px;flex:none}
+.stack{position:relative;max-width:1080px;margin:48px auto 0;padding-bottom:0}
+.stack .frame.main{border-radius:14px 14px 0 0;animation:rise .9s ease-out both}
+.float{position:absolute;border-radius:12px;box-shadow:0 24px 48px -18px rgb(20 32 48/.5);overflow:hidden;background:#fff;animation:bob 7s ease-in-out infinite}
+.float.r{right:-36px;top:30%;width:26%}.float.l{left:-36px;top:20%;width:21%;animation-delay:-3.5s}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media(max-width:1180px){.float.r{right:-12px}.float.l{left:-12px}}
+@media(max-width:639px){.float{display:none}}
+</style>
+<section class="hero" id="top">
+  <div class="tiles" aria-hidden="true"><b style="--c:2;--r:1"></b><b class="p" style="--c:5;--r:3"></b><b style="--c:9;--r:0"></b><b class="d" style="--c:13;--r:2"></b><b class="p" style="--c:17;--r:1;animation-delay:-2s"></b><b style="--c:20;--r:4"></b><b class="p" style="--c:23;--r:2;animation-delay:-4s"></b><b class="d" style="--c:1;--r:6"></b><b style="--c:7;--r:7"></b><b class="p" style="--c:15;--r:6;animation-delay:-5s"></b><b style="--c:25;--r:7"></b><b class="d" style="--c:11;--r:9"></b><b style="--c:28;--r:1"></b><b class="p" style="--c:30;--r:5;animation-delay:-1s"></b></div>
+  <div class="wrap">
+    <h1>Test an investment thesis with AI-run interviews</h1>
+    <p class="lede">Write your claims. An AI interviewer calls the experts. Every finding comes back with the exact quote behind it.</p>
+    <div class="cta">
+      <a class="btn solid big" data-link="app" href="https://diligence-frontend.dilligence-agent.workers.dev/">Try the demo<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
+    </div>
+    <ul class="chips"><li>No account for interviewees</li><li>Questions adapt live</li></ul>
+    <div class="stack">
+      <div class="frame main"><div class="chrome"><i></i><i></i><i></i><span>Findings · Maple Ridge Veterinary Group</span></div><img src="img/findings.webp" width="1400" height="622" alt="The Findings tab: an evidence scorecard rating four claims as Supported, Contradicted or Mixed, each with its quote count."></div>
+      <img class="float l" src="img/questions.webp" width="384" height="432" alt="Interview questions updated during a live call: one marked Removed, one marked Added.">
+      <img class="float r" src="img/claim-card.webp" width="742" height="915" alt="A claim card: Vet Staffing is Contradicted, with three verbatim quotes from a former medical director.">
+    </div>
+  </div>
+</section>
+
+<!-- ============ WATCH ============ -->
+<style>
+.watch .wrap{max-width:1120px;text-align:center}
+.video{position:relative;aspect-ratio:16/9;border-radius:24px;overflow:hidden;background:var(--sand);border:1px solid var(--line);box-shadow:0 30px 70px -36px rgb(20 32 48/.45);text-align:left}
+.video video,.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}.video video{object-fit:cover;background:var(--sand)}
+.ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:radial-gradient(120% 90% at 80% 0%,color-mix(in srgb,var(--steel) 45%,transparent),transparent 60%),radial-gradient(90% 80% at 0% 100%,color-mix(in srgb,var(--mist) 60%,transparent),transparent 60%),var(--sand)}
+.play{width:80px;height:80px;border-radius:50%;background:var(--deep);display:grid;place-items:center;margin:0 auto 14px;animation:ring 2.6s infinite}
+.play::after{content:"";border-left:24px solid var(--on-deep);border-top:14px solid transparent;border-bottom:14px solid transparent;margin-left:6px}
+.ph b{display:block;font-size:16px}.ph span{font-size:14px;color:var(--muted)}
+@keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--deep) 35%,transparent)}70%,100%{box-shadow:0 0 0 22px transparent}}
+.summary{margin-bottom:clamp(24px,3vw,40px)}.summary h2{margin-bottom:12px}.summary p{font-size:clamp(15.5px,1.3vw,17px);line-height:1.6;color:var(--ink);max-width:64ch;margin:0 auto;text-align:left;text-wrap:pretty}
+</style>
+<section class="band watch" id="watch">
+  <div class="wrap">
+    <div class="summary">
+      <h2>Promotional video</h2>
+      <p>Diligence Live is a beta web app for private equity due diligence teams. You write your investment thesis as a list of claims, and it plans customer and expert interviews to test them. An AI interviewer runs each call by voice through a link, with no account needed, and changes its questions as the answers come in. When the calls finish, each claim is marked supported, contradicted, mixed or not enough evidence, with the word-for-word quotes behind the verdict, and you can export the findings as a report.</p>
+    </div>
+    <!-- PROMOTIONAL VIDEO: data-src is an .mp4 path or an unlisted YouTube link; data-poster is the still shown before play. -->
+    <div class="video" data-src="video/diligence-agent-promo.mp4" data-poster="img/promo-poster.webp" data-title="Diligence Agent promotional video">
+      <div class="ph"><div><div class="play"></div><b>Promotional video</b><span>2 minutes · from thesis to exported report</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TOUR ============ -->
+<style>
+.tour-band{background:var(--sand)}
+.tour-band header{text-align:center;margin-bottom:36px}.tour-band header .lede{margin:12px auto 0}
+.tour{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center}
+.tabs{display:grid;gap:6px}
+.tab{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 12px;text-align:left;padding:14px 16px;border-radius:14px;border:0;background:transparent;color:var(--ink);font:inherit;cursor:pointer;overflow:hidden;transition:background .25s}
+.tab:hover{background:color-mix(in srgb,var(--card) 50%,transparent)}
+.tab[aria-selected=true]{background:var(--card);box-shadow:0 8px 24px -16px rgb(20 32 48/.4)}
+.tab .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--bg);color:var(--muted);transition:background .25s,color .25s}
+.tab[aria-selected=true] .n{background:var(--hero);color:var(--hero-ink)}
+.tab b{font-size:15px}.tab small{font-size:14px;color:var(--muted)}
+.tab .bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--steel);transition:width .3s linear}
+.pane .frame video{display:block;width:100%;height:auto;aspect-ratio:1568/834;background:#F8FAFC}
+.panes{display:grid;position:relative}
+.snd{position:absolute;z-index:3;top:5px;right:10px;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;border:1px solid #D5DBE3;background:#fff;color:#3D5878;font:600 12px var(--sans);cursor:pointer}
+.snd:hover{background:#F5F7FA}.snd svg{width:14px;height:14px}.snd .on{display:none}.snd[aria-pressed=true] .on{display:inline}.snd[aria-pressed=true] .off{display:none}
+.pane{grid-area:1/1;margin:0;opacity:0;transform:translateY(10px) scale(.99);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
+.pane.on{opacity:1;transform:none;pointer-events:auto}
+.pane .frame img{width:100%;aspect-ratio:16/10;object-fit:contain;object-position:top center;background:#F8FAFC;cursor:zoom-in}
+@media(max-width:639px){.tour{grid-template-columns:minmax(0,1fr)}.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.tab{grid-template-columns:minmax(0,1fr);text-align:center;justify-items:center;padding:10px 6px}.tab .n{grid-row:auto;margin-bottom:4px}.tab small{display:none}.tab b{font-size:14px}}
+</style>
+<section class="band tour-band" id="tour">
+  <div class="wrap">
+    <header><h2>Tutorial videos</h2><p class="lede">Take a tour of the real screens from our live demo.</p></header>
+    <div class="tour auto" id="tourbox">
+      <div class="tabs" role="tablist" aria-label="Product tour">
+        <button class="tab" role="tab" id="tt0" aria-controls="tp0" aria-selected="true"><span class="n">1</span><b>Write the thesis</b><i class="bar"></i></button>
+        <button class="tab" role="tab" id="tt1" aria-controls="tp1" aria-selected="false" tabindex="-1"><span class="n">2</span><b>Plan the interviews</b><i class="bar"></i></button>
+        <button class="tab" role="tab" id="tt2" aria-controls="tp2" aria-selected="false" tabindex="-1"><span class="n">3</span><b>Send a link</b><i class="bar"></i></button>
+        <button class="tab" role="tab" id="tt3" aria-controls="tp3" aria-selected="false" tabindex="-1"><span class="n">4</span><b>Watch it live</b><i class="bar"></i></button>
+        <button class="tab" role="tab" id="tt4" aria-controls="tp4" aria-selected="false" tabindex="-1"><span class="n">5</span><b>Read the evidence</b><i class="bar"></i></button>
+        <button class="tab" role="tab" id="tt5" aria-controls="tp5" aria-selected="false" tabindex="-1"><span class="n">6</span><b>Export the report</b><i class="bar"></i></button>
+      </div>
+      <div class="panes">
+        <button class="snd" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" d="m16 9 5 6M21 9l-5 6"/></svg><span class="off">Sound off</span><span class="on">Sound on</span></button>
+        <figure class="pane on" id="tp0" role="tabpanel" aria-labelledby="tt0"><div class="frame"><div class="chrome"><i></i><i></i><i></i><span>New project</span></div><video class="tvid" src="video/tutorial-1.mp4" poster="img/tutorial-1.webp" width="1568" height="834" muted playsinline controls preload="auto" aria-label="Tutorial 1: Signing in, writing the thesis on the New project form, and the claims it creates"></video></div></figure>
+        <figure class="pane" id="tp1" role="tabpanel" aria-labelledby="tt1"><div class="frame"><div class="chrome"><i></i><i></i><i></i><span>Plan</span></div><video class="tvid" src="video/tutorial-2.mp4" poster="img/tutorial-2.webp" width="1568" height="834" muted playsinline controls preload="metadata" aria-label="Tutorial 2: Adding a person, Claude writing the interview plan, adding notes and approving it"></video></div></figure>
+        <figure class="pane" id="tp2" role="tabpanel" aria-labelledby="tt2"><div class="frame"><div class="chrome"><i></i><i></i><i></i><span>Live</span></div><video class="tvid" src="video/tutorial-3.mp4" poster="img/tutorial-3.webp" width="1568" height="834" muted playsinline controls preload="metadata" aria-label="Tutorial 3: Opening an interview, sending it, and the page the interviewee sees"></video></div></figure>
+        <figure class="pane" id="tp3" role="tabpanel" aria-labelledby="tt3"><div class="frame"><div class="chrome"><i></i><i></i><i></i><span>Live</span></div><video class="tvid" src="video/tutorial-4.mp4" poster="img/tutorial-4.webp" width="1568" height="834" muted playsinline controls preload="metadata" aria-label="Tutorial 4: The interview call: the transcript fills in and Claude adds follow-up questions"></video></div></figure>
+        <figure class="pane" id="tp4" role="tabpanel" aria-labelledby="tt4"><div class="frame"><div class="chrome"><i></i><i></i><i></i><span>Findings</span></div><video class="tvid" src="video/tutorial-5.mp4" poster="img/tutorial-5.webp" width="1568" height="834" muted playsinline controls preload="metadata" aria-label="Tutorial 5: Opening a claim's evidence and jumping to the quote in the transcript"></video></div></figure>
+        <figure class="pane" id="tp5" role="tabpanel" aria-labelledby="tt5"><div class="frame"><div class="chrome"><i></i><i></i><i></i><span>Findings report</span></div><video class="tvid" src="video/tutorial-6.mp4" poster="img/tutorial-6.webp" width="1568" height="834" muted playsinline controls preload="metadata" aria-label="Tutorial 6: Exporting the findings report as a PDF or Markdown"></video></div></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SETUP GUIDE (two modes, one shown at a time) ============ -->
+<style>
+.setup-band{background:var(--card);border-block:1px solid var(--line)}
+.setup-band header{text-align:center;margin-bottom:28px}.setup-band header .lede{margin:12px auto 0}
+.setup{max-width:980px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:560px;margin:0 auto clamp(24px,3vw,36px)}
+.mode{display:flex;align-items:center;justify-content:center;gap:12px;min-height:56px;padding:10px 18px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s,transform .2s}
+.mode:hover{border-color:var(--mist);transform:translateY(-1px)}
+.mode[aria-selected=true]{border-color:var(--deep);background:var(--card);box-shadow:0 10px 28px -18px rgb(20 32 48/.45)}
+.mode .ic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--sand);color:var(--deep);transition:background .2s,color .2s}
+.mode[aria-selected=true] .ic{background:var(--hero);color:var(--hero-ink)}
+.mode .ic svg{width:20px;height:20px}
+.mode b{font-size:15.5px;line-height:1.3}
+.mpanel{max-width:900px;margin-inline:auto;animation:docin .35s ease-out}.mpanel[hidden]{display:none}
+.mpanel>p:first-child{margin-bottom:6px}
+.iffail,.note{font-size:14px;margin:6px 0 0;color:var(--muted)}.iffail b:first-child{color:var(--bad)}.iffail b+b,.iffail b:not(:first-child){color:var(--ink)}.note b{color:var(--ink)}
+.jpanel{animation:docin .35s ease-out}.jpanel[hidden]{display:none}
+</style>
+<section class="band setup-band" id="setup">
+  <div class="wrap setup">
+    <header><h2>Step-by-step setup guide</h2></header>
+    <div class="modes" role="tablist" aria-label="Setup mode">
+      <button class="mode" type="button" role="tab" id="mode-web" aria-controls="setup-website" aria-selected="true"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></span><b>Use our website</b></button>
+      <button class="mode" type="button" role="tab" id="mode-deploy" aria-controls="setup-deploy" aria-selected="false" tabindex="-1"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7.5 9.5 3 2.5-3 2.5M13 15h3.5"/></svg></span><b>Deploy yourself</b></button>
+    </div>
+
+<div class="mpanel doc" id="setup-website" role="tabpanel" aria-labelledby="mode-web">
+  <p>Open your browser and follow the steps below.</p>
+  <div class="task"><span class="n">1</span><div><h4>Open the web app and sign in</h4><p>Go to <a data-link="app" href="https://diligence-frontend.dilligence-agent.workers.dev/">the web app</a>. Choose GitHub, Google, or enter your email and the code you receive.</p><p class="iffail"><b>If it fails:</b> no code arrived? Check spam and resend. (A Google screen saying “Sign in to Clerk” is normal.)</p></div>
+    <figure class="shot"><img class="zoom" loading="lazy" src="img/signin.webp" width="400" height="486" alt="Sign-in card with GitHub, Google and email options."></figure></div>
+  <div class="task"><span class="n">2</span><div><h4>Load the samples</h4><p>Press <b>Load samples</b> on Projects (or Settings → Load sample projects).</p><p class="iffail"><b>If it fails:</b> refresh the page and try again.</p></div>
+    <figure class="shot"><img class="zoom" loading="lazy" src="img/projects.webp" width="1400" height="261" alt="Projects list with two sample projects."></figure></div>
+  <div class="task"><span class="n">3</span><div><h4>Create a project</h4><p><b>New project</b> → company → thesis, one claim per line (“Label: We believe …”) → <b>Continue</b>.</p><p class="iffail"><b>If it fails:</b> <b>Continue</b> stays grey until both fields have text.</p></div>
+    <figure class="shot"><img class="zoom" loading="lazy" src="img/new-project.webp" width="1082" height="930" alt="New project form filled in."></figure></div>
+  <div class="task"><span class="n">4</span><div><h4>Plan and approve</h4><p><b>Plan</b> → <b>Change people</b> → <b>Add Expert</b> → <b>Regenerate questions</b> → <b>Approve &amp; start research</b>.</p><p class="iffail"><b>If it fails:</b> “No interviews yet” means the plan isn’t approved yet.</p></div>
+    <figure class="shot"><img class="zoom" loading="lazy" src="img/plan.webp" width="1400" height="799" alt="Interview plan waiting for approval."></figure></div>
+  <div class="task"><span class="n">5</span><div><h4>Run a test interview</h4><p>Open an interview → choose <b>Customer</b> or <b>Industry expert</b> → <b>Send the interview</b>. On the link, press <b>Start interview</b> and allow the microphone.</p><p class="iffail"><b>If it fails:</b> see <a href="#docs-faq">Troubleshooting</a> for mic, avatar and expired-link problems.</p></div>
+    <figure class="shot"><img class="zoom" loading="lazy" src="img/interviewee.webp" width="1400" height="743" alt="The interviewee page with a Start interview button."></figure></div>
+  <div class="task"><span class="n">6</span><div><h4>Read findings and export</h4><p><b>Findings</b> → refresh if needed → <b>Export report</b> → <b>Export PDF</b>.</p><p class="iffail"><b>If it fails:</b> “No findings yet” means no interview has finished.</p></div>
+    <figure class="shot"><img class="zoom" loading="lazy" src="img/findings.webp" width="1400" height="622" alt="Evidence scorecard."></figure></div>
+</div>
+
+<div class="mpanel doc" id="setup-deploy" role="tabpanel" aria-labelledby="mode-deploy" hidden>
+  <p><b>You need:</b> Git, Node.js 22 or later with npm, <a href="https://bun.sh">Bun</a> for the frontend, a PostgreSQL database (the team uses Render Postgres), and keys for Clerk, Anthropic and Boson AI. A LiveKit Cloud project is optional, for the video avatar.</p>
+  <div class="callout"><b>More API information:</b> see <a href="#docs-deploy">Deployment</a> and the <a href="#docs-api">API reference</a>.</div>
+  <div class="task" style="grid-template-columns:auto minmax(0,1fr)"><span class="n">1</span><div><h4>Get the code</h4>
+    <div class="code"><pre><code>git clone https://github.com/OliviaY1/dilligence-agent.git
+cd dilligence-agent</code></pre><button type="button" data-copy>Copy</button></div>
+    <p class="iffail"><b>If it fails:</b> “Repository not found” means the URL is wrong. Check it and try again.</p></div></div>
+  <div class="task" style="grid-template-columns:auto minmax(0,1fr)"><span class="n">2</span><div><h4>Install the backend</h4>
+    <div class="code"><pre><code>npm install
+cp .env.example .env</code></pre><button type="button" data-copy>Copy</button></div>
+    <p class="iffail"><b>If it fails:</b> run <code>node -v</code>. It must be 22 or later.</p></div></div>
+  <div class="task" style="grid-template-columns:auto minmax(0,1fr)"><span class="n">3</span><div><h4>Add your keys</h4><p>Fill in <code>.env</code> at the repo root, and create <code>frontend/.env</code> for the last row.</p>
+    <table class="stack"><thead><tr><th>Variable</th><th>File</th><th>What it is</th></tr></thead><tbody>
+      <tr><td><code>DATABASE_URL</code></td><td><code>.env</code></td><td>Postgres connection string, starts with <code>postgresql://</code> (e.g. from Render Postgres). Required.</td></tr>
+      <tr><td><code>CLERK_SECRET_KEY</code></td><td><code>.env</code></td><td>Clerk dashboard → API keys. Required.</td></tr>
+      <tr><td><code>ANTHROPIC_API_KEY</code></td><td><code>.env</code></td><td>Claude: questions, live updates, findings, next round.</td></tr>
+      <tr><td><code>BOSON_API_KEY</code></td><td><code>.env</code></td><td>Higgs Realtime voice. Or set <code>BOSON_API_KEY_FILE</code> to a key file.</td></tr>
+      <tr><td><code>LIVEKIT_URL</code>, <code>LIVEKIT_API_KEY</code>, <code>LIVEKIT_API_SECRET</code></td><td><code>.env</code></td><td>Optional: the Higgs Avatar video.</td></tr>
+      <tr><td><code>VITE_CLERK_PUBLISHABLE_KEY</code></td><td><code>frontend/.env</code></td><td>The same Clerk app’s publishable key. Required.</td></tr>
+    </tbody></table>
+    <p>For UI work, only <code>DATABASE_URL</code> and the two Clerk keys are needed.</p>
+    <p class="note"><b>Note:</b> never commit <code>.env</code>. Leave <code>VITE_API_URL</code> and <code>FRONTEND_ORIGIN</code> unset locally.</p></div></div>
+  <div class="task" style="grid-template-columns:auto minmax(0,1fr)"><span class="n">4</span><div><h4>Start the backend</h4>
+    <div class="code"><pre><code>npm run dev</code></pre><button type="button" data-copy>Copy</button></div>
+    <p>Check it in another terminal:</p>
+    <div class="code"><pre><code>curl http://localhost:3000/api/health</code></pre><button type="button" data-copy>Copy</button></div>
+    <p>It should reply <code>{"ok":true}</code>. The database tables are created for you: the server applies <code>supabase/migrations</code> when it starts.</p>
+    <p class="iffail"><b>If it fails:</b> “No DATABASE_URL in .env” means it isn’t set: set it and restart. If port 3000 is busy, set <code>PORT</code> in <code>.env</code>.</p></div></div>
+  <div class="task" style="grid-template-columns:auto minmax(0,1fr)"><span class="n">5</span><div><h4>Start the frontend, in a second terminal</h4>
+    <div class="code"><pre><code>cd frontend
+bun install
+bun run dev</code></pre><button type="button" data-copy>Copy</button></div>
+    <p>Vite prints a local URL. Open it, sign in and press <b>Load samples</b>. Its <code>/api</code> requests go to port 3000 through Vite’s proxy.</p>
+    <p class="iffail"><b>If it fails:</b> “Sign in required” means the two Clerk keys come from different Clerk apps; use keys from the same one. “Backend did not answer” means the backend isn’t running: keep <code>npm run dev</code> running at the repo root and check its terminal.</p></div></div>
+  <div class="task" style="grid-template-columns:auto minmax(0,1fr)"><span class="n">6</span><div><h4>Run the checks (optional)</h4>
+    <div class="code"><pre><code>npm test &amp;&amp; npm run typecheck
+cd frontend &amp;&amp; bun run test &amp;&amp; bun run build</code></pre><button type="button" data-copy>Copy</button></div>
+    </div></div>
+</div>
+
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS (original infographic) ============ -->
+<style>
+.how header{text-align:center;margin-bottom:32px}.how header .lede{margin:12px auto 0}
+.flow{margin:0 0 22px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 10px}
+.flow svg{display:block;width:100%;min-width:820px;height:auto}
+.flow .nd rect{fill:var(--bg);stroke:var(--mist);stroke-width:1.5}.flow .nd.key rect{fill:var(--hero);stroke:none}
+.flow .nd text{fill:var(--ink);font:600 15px var(--sans)}.flow .nd .st{fill:var(--muted);font:500 12.5px var(--sans)}
+.flow .ar{fill:none;stroke:var(--steel);stroke-width:2}.flow .ar.alt{stroke-dasharray:6 5}
+.flow .lb{fill:var(--muted);font:500 13px var(--sans)}.flow .dm{fill:var(--sand);stroke:var(--deep);stroke-width:1.5}
+.flow .er circle{fill:var(--bad)}.flow .er text{fill:#fff;font:700 12px var(--sans)}.flow marker path{fill:var(--steel)}.flow .dot{fill:var(--deep)}
+.key-row{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;color:var(--muted);padding:6px 14px 0}
+.key-row span{display:inline-flex;align-items:center;gap:8px}.key-row i{display:inline-block;width:26px;border-top:2px solid var(--steel)}.key-row i.d{border-top-style:dashed}
+.key-row em{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--bad);color:#fff;font-size:11px;font-weight:700}
+.key-row u{display:inline-block;width:14px;height:14px;transform:rotate(45deg);border:1.5px solid var(--deep);background:var(--sand)}
+/* swimlanes */
+.lanes{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:8px}
+.lg{display:grid;grid-template-columns:118px repeat(6,minmax(128px,1fr));min-width:940px}
+.lg>div{padding:11px 12px;font-size:13.5px;line-height:1.4;border-top:1px solid var(--line)}
+.lg .sh{border-top:0;font-weight:700;font-size:13.5px;display:flex;gap:8px;align-items:center}
+.lg .sh i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--hero);color:var(--hero-ink);display:grid;place-items:center;font-size:12.5px;flex:none}
+.lg .lh{font-weight:700;font-size:13.5px;color:var(--deep);display:flex;align-items:center;gap:8px}
+.lg .lh svg{width:18px;height:18px;flex:none}
+.lg .w{background:color-mix(in srgb,var(--bad) 7%,transparent);color:var(--bad)}
+.lg .w.dec{background:color-mix(in srgb,var(--sand) 70%,transparent);color:var(--ink)}
+.lg .w::before{content:"!";display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--bad);color:#fff;font-size:10.5px;font-weight:800;margin-right:6px;vertical-align:1px}
+.lg.five{grid-template-columns:118px repeat(5,minmax(128px,1fr));min-width:820px}
+.lg .w.done{background:color-mix(in srgb,var(--ok) 9%,transparent);color:var(--ok)}.lg .w.done::before{content:"✓";background:var(--ok)}
+.lg .w.dec::before{content:"";width:10px;height:10px;border-radius:0;transform:rotate(45deg);background:var(--sand);border:1.5px solid var(--deep);margin-right:8px}
+</style>
+<section class="band how" id="how">
+  <div class="wrap">
+    <header><h2>Primary user journey</h2></header>
+    <div class="modes" role="tablist" aria-label="Whose journey">
+      <button class="mode" type="button" role="tab" id="jt-consultant" aria-controls="journey-consultant" aria-selected="true"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-3.9 3.8-6 7.5-6s6.6 2.1 7.5 6"/></svg></span><b>Consultant</b></button>
+      <button class="mode" type="button" role="tab" id="jt-interviewee" aria-controls="journey-interviewee" aria-selected="false" tabindex="-1"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><b>Interviewee</b></button>
+    </div>
+    <div class="jpanel" id="journey-consultant" role="tabpanel" aria-labelledby="jt-consultant">
+    <figure class="flow scroll" aria-label="Consultant journey diagram">
+      <svg viewBox="0 0 1180 340" role="img" aria-labelledby="flow-t">
+        <title id="flow-t">Workflow: write the thesis, plan the interviews, send the link, live AI interview, evidence scorecard, then decide if there is enough evidence. Yes: export the report. No: create a Round 2 plan and go back to planning. Calls you ran yourself can be uploaded as transcripts straight to the scorecard.</title>
+        <defs><marker id="fl-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <path class="ar" d="M1034 100 L1034 40 L262 40 L262 104" marker-end="url(#fl-head)"/>
+        <text class="lb" x="648" y="30" text-anchor="middle">No: Round 2</text>
+        <path class="ar" d="M170 138 L190 138" marker-end="url(#fl-head)"/><path class="ar" d="M332 138 L352 138" marker-end="url(#fl-head)"/><path class="ar" d="M494 138 L514 138" marker-end="url(#fl-head)"/><path class="ar" d="M656 138 L676 138" marker-end="url(#fl-head)"/>
+        <path class="ar" d="M818 138 L954 138" marker-end="url(#fl-head)"/>
+        <path class="ar" d="M1034 176 L1034 236" marker-end="url(#fl-head)"/><text class="lb" x="1044" y="212">Yes</text>
+        <path class="ar alt" d="M424 172 L424 268 L560 268" marker-end="url(#fl-head)"/><path class="ar alt" d="M700 268 L748 268 L748 176" marker-end="url(#fl-head)"/>
+        <circle class="dot" id="fl-dot" r="6"><animateMotion dur="7s" repeatCount="indefinite" path="M95 138 L1034 138 L1034 272"/></circle>
+        <g class="nd"><rect x="20" y="104" width="150" height="68" rx="14"/><text x="95" y="143" text-anchor="middle">Write the thesis</text></g>
+        <g class="nd"><rect x="192" y="104" width="140" height="68" rx="14"/><text x="262" y="143" text-anchor="middle">Plan interviews</text></g>
+        <g class="nd"><rect x="354" y="104" width="140" height="68" rx="14"/><text x="424" y="143" text-anchor="middle">Send the link</text></g>
+        <g class="nd key"><rect x="516" y="104" width="140" height="68" rx="14"/><text x="586" y="143" text-anchor="middle" style="fill:var(--hero-ink)">Live AI interview</text></g>
+        <g class="nd"><rect x="678" y="104" width="140" height="68" rx="14"/><text x="748" y="134" text-anchor="middle">Evidence</text><text x="748" y="153" text-anchor="middle">scorecard</text></g>
+        <g><polygon class="dm" points="1034,100 1112,138 1034,176 956,138"/><text class="lb" x="1034" y="134" text-anchor="middle" style="fill:var(--ink);font-weight:600">Enough</text><text class="lb" x="1034" y="150" text-anchor="middle" style="fill:var(--ink);font-weight:600">evidence?</text></g>
+        <g class="nd"><rect x="964" y="238" width="140" height="68" rx="14"/><text x="1034" y="268" text-anchor="middle">Export the</text><text x="1034" y="287" text-anchor="middle">report</text></g>
+        <g class="nd"><rect x="560" y="240" width="140" height="56" rx="14" style="stroke-dasharray:6 5"/><text x="630" y="264" text-anchor="middle" style="font-size:14px">Upload a</text><text x="630" y="282" text-anchor="middle" style="font-size:14px">transcript</text></g>
+        <text class="lb" x="434" y="230">Ran the call</text><text class="lb" x="434" y="246">yourself?</text>
+        <g class="er"><circle cx="490" cy="108" r="11"/><text x="490" y="112" text-anchor="middle">!</text></g><g class="er"><circle cx="652" cy="108" r="11"/><text x="652" y="112" text-anchor="middle">!</text></g>
+      </svg>
+      <div class="key-row"><span><i></i> Main path</span><span><i class="d"></i> Alternative</span><span><u></u> Decision</span><span><em>!</em> Error state, see below</span></div>
+    </figure>
+
+    <div class="lanes scroll" role="region" aria-label="Consultant action, system response and error state at each step">
+      <div class="lg">
+        <div class="sh"></div>
+        <div class="sh"><i>1</i>Thesis</div><div class="sh"><i>2</i>Plan</div><div class="sh"><i>3</i>Send link</div><div class="sh"><i>4</i>Live call</div><div class="sh"><i>5</i>Scorecard</div><div class="sh"><i>6</i>Report</div>
+        <div class="lh"><svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 14c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Consultant action</div>
+        <div>Types the company and claims</div><div>Picks people, approves</div><div>Sends the link</div><div>Watches the call</div><div>Opens a claim</div><div>Exports, or starts Round&nbsp;2</div>
+        <div class="lh"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 7h6M5 10h4" stroke="currentColor" stroke-width="1.6"/></svg>System response</div>
+        <div>Labels claims H1, H2…</div><div>Writes the questions</div><div>Makes a 24&nbsp;h link</div><div>AI interviews, adapts questions</div><div>Scores claims with quotes</div><div>Builds the report or Round&nbsp;2 plan</div>
+        <div class="lh"><svg viewBox="0 0 16 16"><path d="M8 1.5 15 14H1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 6v4M8 11.6v.4" stroke="currentColor" stroke-width="1.6"/></svg>Error state</div>
+        <div></div><div></div><div class="w">Link expired: send again</div><div class="w">Avatar fails: use voice only</div><div></div><div></div>
+      </div>
+    </div>
+
+    </div>
+    <div class="jpanel" id="journey-interviewee" role="tabpanel" aria-labelledby="jt-interviewee" hidden>
+    <figure class="flow scroll" aria-label="Interviewee journey diagram">
+      <svg viewBox="0 0 1180 340" role="img" aria-labelledby="flow2-t">
+        <title id="flow2-t">Interviewee journey: open the link, press Start interview, allow the microphone (if not, allow it and reload), the AI interviewer asks for a minute (if the interviewee declines, it says the closing line and the call ends), answer questions that adapt live, hear the closing line, and the transcript is saved for the consultant.</title>
+        <defs><marker id="fl-head2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <path class="ar" d="M160 138 L182 138" marker-end="url(#fl-head2)"/><path class="ar" d="M326 138 L344 138" marker-end="url(#fl-head2)"/>
+        <path class="ar" d="M484 138 L508 138" marker-end="url(#fl-head2)"/><text class="lb" x="496" y="127" text-anchor="middle">Yes</text>
+        <path class="ar" d="M646 138 L666 138" marker-end="url(#fl-head2)"/><text class="lb" x="656" y="127" text-anchor="middle">Yes</text>
+        <path class="ar" d="M820 138 L840 138" marker-end="url(#fl-head2)"/><path class="ar" d="M984 138 L1004 138" marker-end="url(#fl-head2)"/>
+        <path class="ar alt" d="M415 178 L415 234" marker-end="url(#fl-head2)"/><text class="lb" x="425" y="212">No</text>
+        <path class="ar alt" d="M345 266 L256 266 L256 176" marker-end="url(#fl-head2)"/>
+        <path class="ar alt" d="M579 178 L579 316 L914 316 L914 176" marker-end="url(#fl-head2)"/><text class="lb" x="746" y="306" text-anchor="middle">No: call ends</text>
+        <path class="ar" d="M722 104 C722 64, 768 64, 768 102" marker-end="url(#fl-head2)"/><text class="lb" x="745" y="54" text-anchor="middle">Questions adapt live</text>
+        <circle class="dot" r="6"><animateMotion dur="7s" repeatCount="indefinite" path="M90 138 L1083 138"/></circle>
+        <g class="nd"><rect x="20" y="104" width="140" height="68" rx="14"/><text x="90" y="143" text-anchor="middle">Open the link</text></g>
+        <g class="nd"><rect x="186" y="104" width="140" height="68" rx="14"/><text x="256" y="143" text-anchor="middle">Start interview</text></g>
+        <g><polygon class="dm" points="415,98 484,138 415,178 346,138"/><text class="lb" x="415" y="134" text-anchor="middle" style="fill:var(--ink);font-weight:600">Allow</text><text class="lb" x="415" y="150" text-anchor="middle" style="fill:var(--ink);font-weight:600">microphone?</text></g>
+        <g><polygon class="dm" points="579,98 646,138 579,178 512,138"/><text class="lb" x="579" y="134" text-anchor="middle" style="fill:var(--ink);font-weight:600">Have a</text><text class="lb" x="579" y="150" text-anchor="middle" style="fill:var(--ink);font-weight:600">minute?</text></g>
+        <g class="nd key"><rect x="670" y="104" width="150" height="68" rx="14"/><text x="745" y="143" text-anchor="middle" style="fill:var(--hero-ink)">Answer questions</text></g>
+        <g class="nd"><rect x="844" y="104" width="140" height="68" rx="14"/><text x="914" y="143" text-anchor="middle">Closing line</text></g>
+        <g class="nd"><rect x="1008" y="104" width="150" height="68" rx="14"/><text x="1083" y="143" text-anchor="middle">Transcript saved</text></g>
+        <g class="nd"><rect x="345" y="238" width="140" height="56" rx="14" style="stroke-dasharray:6 5"/><text x="415" y="262" text-anchor="middle" style="font-size:14px">Allow it,</text><text x="415" y="280" text-anchor="middle" style="font-size:14px">then reload</text></g>
+        <g class="er"><circle cx="156" cy="108" r="11"/><text x="156" y="112" text-anchor="middle">!</text></g><g class="er"><circle cx="458" cy="106" r="11"/><text x="458" y="110" text-anchor="middle">!</text></g><g class="er"><circle cx="816" cy="108" r="11"/><text x="816" y="112" text-anchor="middle">!</text></g>
+      </svg>
+      <div class="key-row"><span><i></i> Main path</span><span><i class="d"></i> Alternative</span><span><u></u> Decision</span><span><em>!</em> Error state, see below</span></div>
+    </figure>
+    <div class="lanes scroll" role="region" aria-label="Interviewee action, system response and error state at each step">
+      <div class="lg five">
+        <div class="sh"></div>
+        <div class="sh"><i>1</i>Open link</div><div class="sh"><i>2</i>Start</div><div class="sh"><i>3</i>Greeting</div><div class="sh"><i>4</i>Questions</div><div class="sh"><i>5</i>Wrap-up</div>
+        <div class="lh"><svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 14c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Interviewee action</div>
+        <div>Opens the link</div><div>Presses Start</div><div>Says yes or no</div><div>Answers out loud</div><div>Hears the closing</div>
+        <div class="lh"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 7h6M5 10h4" stroke="currentColor" stroke-width="1.6"/></svg>System response</div>
+        <div>Shows who is asking</div><div>Turns on the mic and avatar</div><div>Asks for one minute</div><div>Adds or drops questions</div><div>Saves the transcript</div>
+        <div class="lh"><svg viewBox="0 0 16 16"><path d="M8 1.5 15 14H1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 6v4M8 11.6v.4" stroke="currentColor" stroke-width="1.6"/></svg>Error state</div>
+        <div class="w">Link expired: ask for a new one</div><div class="w">Mic blocked: allow it, reload</div><div></div><div class="w">Session lost: consultant resends</div><div></div>
+      </div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DOCS (on the main page) ============ -->
+<style>
+.docs-band{background:var(--card);border-block:1px solid var(--line)}
+.docs-band>header{max-width:1240px;margin:0 auto 32px;text-align:center}.docs-band>header .lede{margin:12px auto 0}
+.docs{max-width:1240px;margin-inline:auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+.side{position:sticky;top:88px;display:grid;gap:2px;background:var(--card)}
+.side a{display:block;padding:9px 12px;border-radius:10px;color:var(--muted);text-decoration:none;font-weight:500;transition:background .2s,color .2s}
+.side a:hover{color:var(--ink);background:var(--sand)}.side a[aria-current=true]{color:var(--ink);background:var(--sand);font-weight:700}
+@media(max-width:639px){.docs{grid-template-columns:minmax(0,1fr)}.side{position:static;display:flex;overflow-x:auto;gap:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}.side a{flex:none}}
+article.doc{display:none;max-width:820px;animation:docin .35s ease-out}article.doc.on{display:block}
+@keyframes docin{from{opacity:0;transform:translateY(8px)}}
+.doc h2{font-size:clamp(24px,2.4vw,28px);letter-spacing:-0.02em;margin-bottom:12px}
+.doc h3{font-size:19px;margin:32px 0 10px}.doc h4{font-size:16px;margin:0 0 6px;line-height:1.3}
+.doc p,.doc li{font-size:15px}.doc ul,.doc ol{padding-left:22px}.doc li+li{margin-top:6px}
+.doc table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0 18px}
+.doc th,.doc td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}.doc th{background:var(--sand)}
+.shot{margin:10px 0 0}.shot img{border-radius:12px;border:1px solid var(--line);background:#F8FAFC;cursor:zoom-in}.shot figcaption{font-size:14px;color:var(--muted);margin-top:6px}
+.code{position:relative;margin:10px 0 14px}
+.code pre{margin:0;background:#1C2836;color:#E8DFCA;padding:16px 18px;padding-right:84px;border-radius:14px;font:14px/1.55 var(--mono)}
+.code button{position:absolute;top:8px;right:8px;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #3A4D62;background:#24344A;color:#E8DFCA;font:600 13px var(--sans);cursor:pointer}
+.task{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:18px 20px;margin:12px 0;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,220px);gap:4px 16px;align-items:start}
+.task>.n{width:32px;height:32px;border-radius:50%;background:var(--hero);color:var(--hero-ink);display:grid;place-items:center;font-weight:800}
+.task p{margin:0 0 8px}.task .shot{margin:0}.task .shot img{max-height:180px;width:100%;object-fit:cover;object-position:top}
+@media(max-width:639px){.task{grid-template-columns:auto minmax(0,1fr)}.task .shot{grid-column:2}}
+.ok,.fail{font-size:14.5px;margin:4px 0 0;padding-left:22px;position:relative}
+.ok::before,.fail::before{position:absolute;left:0;top:1px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff}
+.ok::before{content:"✓";background:var(--ok)}.fail::before{content:"!";background:var(--bad)}
+.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 20px;margin-top:20px}
+.feat figure{margin:0}.feat img{border-radius:12px;border:1px solid var(--line);aspect-ratio:16/10;object-fit:cover;object-position:top left;background:#F8FAFC;width:100%;cursor:zoom-in}
+.feat h4{margin:12px 0 4px}.feat p{font-size:15px;color:var(--muted);margin:0}
+@media(max-width:620px){.feat{grid-template-columns:minmax(0,1fr)}}
+.callout{background:var(--sand);border-radius:14px;padding:14px 18px;margin:14px 0}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:44px}.pager a{display:flex;flex-direction:column;gap:3px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;transition:border-color .2s,background .2s}.pager a:hover{border-color:var(--steel);background:var(--sand)}.pager small{font-size:13px;font-weight:600;color:var(--muted)}.pager .prev small::before{content:"\2190  "}.pager .next{grid-column:2;align-items:flex-end;text-align:right}.pager .next small::after{content:"  \2192"}
+details{border-bottom:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;font-weight:600;padding:9px 0;font-size:15px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:20px;line-height:1;color:var(--muted);transition:transform .2s}details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--muted)}
+.doc td:nth-child(2) code{white-space:nowrap}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}.toc a{font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--sand);color:var(--ink);text-decoration:none}.toc a:hover{background:var(--mist)}
+.doc h3[id]{scroll-margin-top:12px}
+.io td:first-child{font-weight:600;width:21%}.io td:nth-child(2){width:36%}
+.fmt td:not(:first-child),.fmt th:not(:first-child){text-align:center;width:15%}.fmt td:not(:first-child){color:var(--ok);font-weight:700}
+.shot img.tall{max-height:340px;width:100%;object-fit:cover;object-position:top left}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:10px}.shots.three{grid-template-columns:repeat(3,minmax(0,1fr))}.shots .shot{margin:0}.shots img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left}
+@media(max-width:639px){.shots,.shots.three{grid-template-columns:minmax(0,1fr)}}
+.as{font-weight:700;white-space:nowrap}.as::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px;background:currentColor}
+.as.sup{color:var(--ok)}.as.con{color:var(--bad)}.as.mix{color:light-dark(#9A6A12,#E2B65C)}.as.ins{color:var(--muted)}
+.where{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}.where.gh{background:light-dark(#DCE5EE,#24344A);color:var(--deep)}.where.rd{background:var(--sand);color:var(--ink)}
+.keys code{overflow-wrap:anywhere}.keys td:first-child{width:34%}
+details ul{color:var(--muted);margin:0 0 1em}details li{font-size:14.5px}
+.verb{font:600 12.5px var(--mono);padding:2px 7px;border-radius:6px;background:var(--sand);color:var(--deep)}
+</style>
+<section class="band docs-band" id="docs">
+  <header><h2>Documentation</h2></header>
+  <div class="docs">
+    <nav class="side" aria-label="Documentation pages">
+      <a href="#docs-getting-started">Getting started</a><a href="#docs-features">Features</a><a href="#docs-faq">Troubleshooting and FAQ</a><a href="#docs-api">API reference</a><a href="#docs-deploy">Deployment</a><a href="#contribute">Contributing</a>
+    </nav>
+    <div>
+
+<article class="doc" id="docs-getting-started" data-title="Getting started">
+  <h2>Getting started</h2>
+  <p>Follow the <a href="#setup">step-by-step setup guide</a>: <a href="#setup-website">use our website</a> or <a href="#setup-deploy">deploy yourself</a>.</p>
+  <nav class="pager" aria-label="Docs pages"><a class="next" href="#docs-features"><small>Next</small>Features</a></nav>
+</article>
+
+<article class="doc" id="docs-features" data-title="Features">
+  <h2>Features</h2>
+  <nav class="toc" aria-label="Features on this page"><a href="#f-projects">Projects</a><a href="#f-claims">Claims</a><a href="#f-plan">Interview plan</a><a href="#f-live">Interviews</a><a href="#f-findings">Findings and verdicts</a><a href="#f-report">Export report</a><a href="#f-round2">Round 2</a><a href="#f-settings">Interviewer settings</a><a href="#f-spend">API spend</a></nav>
+
+  <h3 id="f-projects">Projects</h3>
+  <table class="stack io"><thead><tr><th>Feature</th><th>Input</th><th>Output</th></tr></thead><tbody>
+    <tr><td>New project</td><td>Company and thesis, one claim per line: “Label: We believe …”</td><td>A project with claims H1, H2 …</td></tr>
+    <tr><td>Load samples</td><td><b>Load samples</b></td><td>Two sample projects: Maple Ridge (with findings) and Oakville</td></tr>
+    <tr><td>Delete</td><td><b>Delete</b>, then confirm</td><td>The project and everything in it is removed</td></tr>
+  </tbody></table>
+
+  <h3 id="f-claims">Claims</h3>
+  <table class="stack io"><thead><tr><th>Feature</th><th>Input</th><th>Output</th></tr></thead><tbody>
+    <tr><td>Edit the thesis</td><td><b>Edit</b> → <b>Save changes</b></td><td>Findings are checked again</td></tr>
+    <tr><td>Add a claim</td><td>A label and a “We believe …” sentence</td><td>Added to every interview whose link isn’t sent yet</td></tr>
+    <tr><td>Edit a claim</td><td>New wording</td><td>Scored again if calls already covered it</td></tr>
+    <tr><td>Delete a claim</td><td><b>Delete</b></td><td>Removed. A claim already asked in a call can’t be deleted.</td></tr>
+  </tbody></table>
+
+  <h3 id="f-plan">Interview plan</h3>
+  <table class="stack io"><thead><tr><th>Feature</th><th>Input</th><th>Output</th></tr></thead><tbody>
+    <tr><td>Choose people</td><td><b>Change people</b> → the Directory, or <b>Add Expert</b> (name, phone, description)</td><td>The people to interview. Directory experts are samples.</td></tr>
+    <tr><td>Generate questions</td><td>The people you picked</td><td>Per person: why them, the claims they test, and 3 to 4 opening questions</td></tr>
+    <tr><td>Rewrite with Claude</td><td>One person’s card</td><td>New questions for that person</td></tr>
+    <tr><td>Edit questions</td><td>Add, edit, delete, reorder</td><td>The order the interviewer asks them</td></tr>
+    <tr><td>Approve</td><td><b>Approve &amp; start research</b></td><td>One interview per person on Live</td></tr>
+  </tbody></table>
+  <figure class="shot"><img class="zoom tall" loading="lazy" src="img/plan.webp" width="1400" height="799" alt="Plan tab."></figure>
+
+  <h3 id="f-live">Interviews</h3>
+  <table class="stack io"><thead><tr><th>Feature</th><th>Input</th><th>Output</th></tr></thead><tbody>
+    <tr><td>Audience</td><td><b>Customer</b> or <b>Industry expert</b></td><td>Everyday words, or industry terms</td></tr>
+    <tr><td>Send the interview</td><td><b>Send the interview</b> (or <b>again</b>)</td><td>A link to share. No sign-in. Works for 24 hours or until the interview ends.</td></tr>
+    <tr><td>Add Follow-Up Question</td><td>A question, before the call starts</td><td>Added to that interview</td></tr>
+    <tr><td>Watch live</td><td>Open the interview during the call</td><td>Live transcript, current question, progress</td></tr>
+    <tr><td>Live question updates</td><td>Each answer</td><td>Claude Haiku adds up to 2 follow-ups and drops answered questions, marked <b>Added</b> or <b>Removed</b></td></tr>
+    <tr><td>The interviewee’s call</td><td>The link and a microphone</td><td>About a minute with the AI interviewer. Ends with the closing line; the transcript is saved.</td></tr>
+    <tr><td>Upload an interview</td><td>A transcript of your own call: .txt, .vtt, .srt or .md, up to 2 MB</td><td>A Completed interview that counts in Findings. Unnamed turns count as the interviewee’s.</td></tr>
+  </tbody></table>
+  <div class="shots"><figure class="shot"><img class="zoom" loading="lazy" src="img/live-cards.webp" width="1400" height="559" alt="Live tab with interview cards."></figure><figure class="shot"><img class="zoom" loading="lazy" src="img/transcript.webp" width="1168" height="1012" alt="Live transcript with added and removed questions."></figure></div>
+
+  <h3 id="f-findings">Findings and verdicts</h3>
+  <p>Claude Opus scores every claim from all completed interviews. It reruns when interviews or claims change; <b>Refresh</b> reruns it by hand.</p>
+  <table class="stack"><thead><tr><th>Assessment</th><th>When</th></tr></thead><tbody>
+    <tr><td><span class="as sup">Supported</span></td><td>Concrete statements back it, and nothing material is against it</td></tr>
+    <tr><td><span class="as con">Contradicted</span></td><td>The evidence points against it</td></tr>
+    <tr><td><span class="as mix">Mixed Evidence</span></td><td>Credible statements on both sides</td></tr>
+    <tr><td><span class="as ins">Insufficient Evidence</span></td><td>No verified quote: not discussed, vague, or one anecdote</td></tr>
+  </tbody></table>
+  <ul>
+    <li><b>Quotes</b> are word for word, 25 words at most. The server drops any that don’t match, and every rationale sentence must cite one.</li>
+    <li><b>Confidence</b> (high, medium, low) is how much and how good the evidence is. An expert’s first-hand statement beats one customer’s opinion.</li>
+    <li><b>Overall verdict</b> (Supported, Partially supported, Not supported, Insufficient evidence) is Claude’s judgment from the claim scores, not a formula. The counts are Supported, Contradicted and Open (the rest).</li>
+  </ul>
+  <table class="stack io"><thead><tr><th>Feature</th><th>Input</th><th>Output</th></tr></thead><tbody>
+    <tr><td>Claim detail</td><td>Click a claim</td><td>The rationale, linked to its quotes</td></tr>
+    <tr><td>Charts</td><td>Hover a bar</td><td>Claims by assessment; evidence For, Against and Neutral per claim</td></tr>
+    <tr><td>New claims</td><td>Automatic</td><td>Up to 4 deal-relevant points not in the thesis, with quotes</td></tr>
+    <tr><td>Research gaps</td><td>Automatic</td><td>Up to 6 gaps by priority, each with a next step</td></tr>
+  </tbody></table>
+  <div class="shots"><figure class="shot"><img class="zoom" loading="lazy" src="img/findings.webp" width="1400" height="622" alt="Evidence scorecard."></figure><figure class="shot"><img class="zoom" loading="lazy" src="img/claim-card.webp" width="742" height="915" alt="Claim detail with quotes."></figure></div>
+
+  <h3 id="f-report">Export report</h3>
+  <table class="stack io"><thead><tr><th>Feature</th><th>Input</th><th>Output</th></tr></thead><tbody>
+    <tr><td>Format</td><td>Full findings, Executive brief, IC memo (for the investment committee), Evidence pack, or your own sections</td><td>A Markdown draft you can edit</td></tr>
+    <tr><td>Adjust with AI</td><td>An instruction, e.g. “shorter, for an IC partner”</td><td>A rewrite. It can’t add facts, quotes or charts. <b>Undo</b> goes back.</td></tr>
+    <tr><td>Rebuild</td><td><b>Rebuild</b></td><td>A fresh draft from the current findings, replacing your edits</td></tr>
+    <tr><td>Export</td><td><b>Copy</b>, <b>Download .md</b> or <b>Export PDF</b> (then Save as PDF)</td><td>Markdown, or a PDF with charts</td></tr>
+  </tbody></table>
+  <table class="stack fmt"><thead><tr><th>Section</th><th>Full findings</th><th>Executive brief</th><th>IC memo</th><th>Evidence pack</th></tr></thead><tbody>
+    <tr><td>Executive summary</td><td>✓</td><td>✓</td><td>✓</td><td></td></tr>
+    <tr><td>Charts</td><td>✓</td><td>✓</td><td>✓</td><td></td></tr>
+    <tr><td>Investment thesis</td><td>✓</td><td></td><td>✓</td><td></td></tr>
+    <tr><td>Claim scorecard</td><td>✓</td><td>✓</td><td></td><td>✓</td></tr>
+    <tr><td>Findings by claim</td><td>✓</td><td></td><td>✓</td><td>✓</td></tr>
+    <tr><td>New claims from interviews</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+    <tr><td>Research gaps</td><td>✓</td><td>✓</td><td>✓</td><td></td></tr>
+    <tr><td>Recommended next round</td><td>✓</td><td></td><td></td><td></td></tr>
+    <tr><td>Appendix: interviews</td><td>✓</td><td></td><td></td><td>✓</td></tr>
+    <tr><td>Methodology</td><td>✓</td><td></td><td>✓</td><td>✓</td></tr>
+  </tbody></table>
+
+  <h3 id="f-round2">Round 2</h3>
+  <p>Round 2 follows up on what Round 1 left open: Findings → <b>Propose</b> → <b>Create Round 2 Plan</b> → Plan → <b>Approve &amp; start Round 2</b>.</p>
+  <table class="stack io"><thead><tr><th>Feature</th><th>Input</th><th>Output</th></tr></thead><tbody>
+    <tr><td>Propose</td><td><b>Propose</b> on Findings, or <b>Propose again</b></td><td>Up to 3 sharper claims, 2 or 3 people, and their questions</td></tr>
+    <tr><td>Create Round 2 Plan</td><td>The button</td><td>The proposal becomes the new plan. Round 1 is kept.</td></tr>
+    <tr><td>Switch rounds</td><td>The Round buttons</td><td>Past rounds, to look back. Findings use every round.</td></tr>
+  </tbody></table>
+
+  <h3 id="f-settings">Interviewer settings</h3>
+  <p>In <b>Settings</b>. Saved in this browser; used for interviews sent after saving.</p>
+  <table class="stack io"><thead><tr><th>Setting</th><th>Input</th><th>Output</th></tr></thead><tbody>
+    <tr><td>Name</td><td>Any name (default Alexa)</td><td>What she calls herself on the call</td></tr>
+    <tr><td>System instructions</td><td>The opening. <code>{name}</code> and <code>{company}</code> are filled in.</td><td>She speaks first, with this</td></tr>
+    <tr><td>Closing</td><td>The last line</td><td>Said after the last question, then the call ends</td></tr>
+    <tr><td>Avatar</td><td>Claire, Emma, James, or No avatar</td><td>The face the interviewee sees; none means voice only</td></tr>
+  </tbody></table>
+
+  <h3 id="f-spend">API spend</h3>
+  <p><b>API spend</b> in the top bar shows each project and the total. Cost is usage × list price.</p>
+  <table class="stack"><thead><tr><th>Used for</th><th>Model</th><th>Counts</th></tr></thead><tbody>
+    <tr><td>Thesis validation</td><td><code>claude-opus-5-5</code></td><td>Scoring claims</td></tr>
+    <tr><td>Interview questions</td><td><code>claude-opus-5-5</code></td><td>Generate questions, Rewrite with Claude</td></tr>
+    <tr><td>Next round plan</td><td><code>claude-opus-5-5</code></td><td>Propose</td></tr>
+    <tr><td>Report adjust</td><td><code>claude-opus-5-5</code></td><td>Adjust with AI</td></tr>
+    <tr><td>Live question updates</td><td><code>claude-haiku-5-5</code></td><td>Added and Removed questions</td></tr>
+    <tr><td>Live call voice</td><td><code>higgs-realtime</code></td><td>The interviewer’s voice, in tokens</td></tr>
+    <tr><td>Live call transcription</td><td><code>higgs-stt-3.1</code></td><td>Minutes transcribed</td></tr>
+    <tr><td>Live call avatar</td><td><code>higgs-avatar</code></td><td>Minutes of video</td></tr>
+  </tbody></table>
+  <p>A call’s costs appear when it ends. “No price for this model” means the cost shown is too low.</p>
+  <nav class="pager" aria-label="Docs pages"><a class="prev" href="#docs-getting-started"><small>Previous</small>Getting started</a><a class="next" href="#docs-faq"><small>Next</small>Troubleshooting and FAQ</a></nav>
+</article>
+
+<article class="doc" id="docs-faq" data-title="Troubleshooting and FAQ">
+  <h2>Troubleshooting and FAQ</h2>
+  <details><summary>“This interview link has expired”</summary><p>A link works for 24 hours, or until the interviewee finishes the interview. On <b>Live</b>, press <b>Send the interview again</b> and share the new link.</p></details>
+  <details><summary>“This interview link is not valid” or “Lost the interview session”</summary><p>The server restarted during the call. Send the interview again.</p></details>
+  <details><summary>Why does a claim say “Insufficient evidence”?</summary><p>No completed interview gave a verified quote for it: it never came up, the answers were vague, or the quote didn’t match the transcript word for word. Ask about it in the plan, talk to someone with first-hand knowledge, or run <a href="#f-round2">Round 2</a>.</p></details>
+  <details><summary>“Project not found”</summary><p>Projects belong to the account that made them. Open it from your own Projects list.</p></details>
+  <details><summary>“Could not create the interview”</summary><p>The server didn’t answer. Try again; if it keeps failing, <a data-link="bugTemplate" href="#">report a bug</a>.</p></details>
+  <details><summary>“Avatar unavailable”</summary><p>Settings → Avatar → <b>No avatar</b>, then send again.</p></details>
+  <details><summary>The interviewee can’t be heard</summary><p>Allow the microphone in the browser and reload.</p></details>
+  <details><summary>“No interviews yet” or “No findings yet”</summary><p>Approve the plan, then finish or upload one interview.</p></details>
+  <details><summary>My report adjustment was rejected</summary><p>Rewrites that add a quote or change a chart are refused. Rephrase it, or press <b>Undo</b>.</p></details>
+  <details><summary>My interviewer settings are gone</summary><p>They are saved per browser. Set them again in this one.</p></details>
+  <details><summary>Where is data stored?</summary><p>In PostgreSQL on Render, tied to your account. The browser never gets a secret key, only a 10-minute voice key for one call.</p></details>
+  <nav class="pager" aria-label="Docs pages"><a class="prev" href="#docs-features"><small>Previous</small>Features</a><a class="next" href="#docs-api"><small>Next</small>API reference</a></nav>
+</article>
+
+<article class="doc" id="docs-api" data-title="API reference">
+  <h2>API reference</h2>
+  <div class="callout"><b>Base URL:</b> <code>https://dilligence-agent.onrender.com</code> (beta) or <code>http://localhost:3000</code> (local).<br><b>Clerk:</b> send <code>Authorization: Bearer &lt;Clerk session token&gt;</code>; the server verifies it and checks the project is yours. <b>Link:</b> no sign-in, but the interview link (<code>interviewId</code>) must be live: under 24 hours old and its call not ended.</div>
+  <table class="stack"><thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Does</th></tr></thead><tbody>
+    <tr><td><span class="verb">GET</span></td><td><code>/api/projects</code></td><td>Clerk</td><td>List your projects</td></tr>
+    <tr><td><span class="verb">PUT</span></td><td><code>/api/projects/:id</code></td><td>Clerk</td><td>Save a project (body: the project, same id)</td></tr>
+    <tr><td><span class="verb">DELETE</span></td><td><code>/api/projects/:id</code></td><td>Clerk</td><td>Delete a project</td></tr>
+    <tr><td><span class="verb">POST</span></td><td><code>/api/interviews</code></td><td>Clerk</td><td>Create a call session → <code>{ id }</code>; the link is <code>/interview/{id}</code></td></tr>
+    <tr><td><span class="verb">GET</span></td><td><code>/api/interviews/:id/events</code></td><td>Clerk</td><td>Live call updates (Server-Sent Events)</td></tr>
+    <tr><td><span class="verb">POST</span></td><td><code>/api/interviews/:id/questions</code></td><td>Clerk</td><td>Edit questions before the call starts</td></tr>
+    <tr><td><span class="verb">POST</span></td><td><code>/api/interviews/:id/end</code></td><td>Clerk</td><td>Ask the interviewee’s tab to hang up</td></tr>
+    <tr><td><span class="verb">GET</span></td><td><code>/api/interviews/:id</code></td><td>Link</td><td>Call config and state</td></tr>
+    <tr><td><span class="verb">POST</span></td><td><code>/api/interviews/:id/state</code></td><td>Link</td><td>Publish call state; saves the transcript when the call ends</td></tr>
+    <tr><td><span class="verb">GET</span></td><td><code>/api/token?interviewId=</code></td><td>Link</td><td>10-minute Higgs Realtime key</td></tr>
+    <tr><td><span class="verb">POST</span></td><td><code>/api/avatar/start</code>, <code>/stop</code></td><td>Link</td><td>Start or stop Higgs Avatar in a LiveKit room</td></tr>
+    <tr><td><span class="verb">POST</span></td><td><code>/api/questions</code></td><td>Link</td><td>Claude Haiku: questions to add or remove → <code>{ add, remove }</code></td></tr>
+    <tr><td><span class="verb">POST</span></td><td><code>/api/initial-questions</code></td><td>Clerk</td><td>Opening questions for one person</td></tr>
+    <tr><td><span class="verb">POST</span></td><td><code>/api/thesis-validation</code></td><td>Clerk</td><td>Assess every claim (Claude Opus)</td></tr>
+    <tr><td><span class="verb">POST</span></td><td><code>/api/next-round</code></td><td>Clerk</td><td>Propose the next round</td></tr>
+    <tr><td><span class="verb">POST</span></td><td><code>/api/report-adjust</code></td><td>Clerk</td><td><code>{ projectId, markdown, instruction }</code> → <code>{ markdown }</code></td></tr>
+    <tr><td><span class="verb">GET</span></td><td><code>/api/usage</code></td><td>Clerk</td><td>API spend</td></tr>
+    <tr><td><span class="verb">GET</span></td><td><code>/api/health</code></td><td>None</td><td><code>{ "ok": true }</code></td></tr>
+  </tbody></table>
+  <h3>Create an interview</h3>
+  <div class="code"><pre><code>POST /api/interviews
+{
+  "projectId": "…", "interviewId": "…",
+  "config": { "name": "Alexa", "instructions": "…", "closing": "…",
+              "goal": "…", "audience": "expert | customer",
+              "questions": ["…"], "avatarId": null },
+  "display": { "interviewerName": "…", "intervieweeName": "…", "company": "…" }
+}</code></pre><button type="button" data-copy>Copy</button></div>
+  <h3>Errors</h3>
+  <p>Every error is JSON: <code>{ "error": "…" }</code>.</p>
+  <table class="stack"><thead><tr><th>Status</th><th>Message</th></tr></thead><tbody>
+    <tr><td>401</td><td>Sign in required.</td></tr>
+    <tr><td>403</td><td>This project belongs to another user.</td></tr>
+    <tr><td>404</td><td>This interview link is not valid (or the server restarted).</td></tr>
+    <tr><td>410</td><td>This interview link has expired.</td></tr>
+    <tr><td>503</td><td>No DATABASE_URL in .env</td></tr>
+    <tr><td>500</td><td>A missing key, e.g. “No ANTHROPIC_API_KEY in .env.”</td></tr>
+  </tbody></table>
+  <nav class="pager" aria-label="Docs pages"><a class="prev" href="#docs-faq"><small>Previous</small>Troubleshooting and FAQ</a><a class="next" href="#docs-deploy"><small>Next</small>Deployment</a></nav>
+</article>
+
+<article class="doc" id="docs-deploy" data-title="Deployment">
+  <h2>Deployment</h2>
+  <p>Push to <code>main</code> → CI → auto-deploys the frontend (Cloudflare) and the backend (Render).</p>
+  <table class="stack"><thead><tr><th>Provider</th><th>Runs</th></tr></thead><tbody>
+    <tr><td>Cloudflare</td><td>Frontend (the web app)</td></tr>
+    <tr><td>Render</td><td>Backend (the API server) and its Postgres database</td></tr>
+    <tr><td>Clerk</td><td>Sign-in</td></tr>
+  </tbody></table>
+  <h3>Two places to add secrets</h3>
+  <table class="stack"><thead><tr><th>Place</th><th>Where</th></tr></thead><tbody>
+    <tr><td><span class="where gh">GitHub secrets</span></td><td>repo → Settings → Secrets and variables → Actions</td></tr>
+    <tr><td><span class="where rd">Render env</span></td><td>Render service → Environment</td></tr>
+  </tbody></table>
+  <h3>Clerk</h3>
+  <table class="stack keys"><thead><tr><th>Secret</th><th>Get it from</th><th>Starts with</th><th>Add to</th></tr></thead><tbody>
+    <tr><td><code>VITE_CLERK_PUBLISHABLE_KEY</code></td><td>Clerk</td><td><code>pk_</code></td><td><span class="where gh">GitHub secrets</span></td></tr>
+    <tr><td><code>CLERK_SECRET_KEY</code></td><td>Clerk</td><td><code>sk_</code></td><td><span class="where rd">Render env</span></td></tr>
+  </tbody></table>
+  <h3>Cloudflare</h3>
+  <table class="stack keys"><thead><tr><th>Secret</th><th>Get it from</th><th>Starts with</th><th>Add to</th></tr></thead><tbody>
+    <tr><td><code>CLOUDFLARE_API_TOKEN</code></td><td>Cloudflare</td><td></td><td><span class="where gh">GitHub secrets</span></td></tr>
+    <tr><td><code>CLOUDFLARE_ACCOUNT_ID</code></td><td>Cloudflare</td><td>32 hex characters</td><td><span class="where gh">GitHub secrets</span></td></tr>
+  </tbody></table>
+  <h3>Render</h3>
+  <table class="stack keys"><thead><tr><th>Secret</th><th>Get it from</th><th>Starts with</th><th>Add to</th></tr></thead><tbody>
+    <tr><td><code>RENDER_DEPLOY_HOOK_URL</code></td><td>Render</td><td><code>https://api.render.com/deploy/srv-</code></td><td><span class="where gh">GitHub secrets</span></td></tr>
+    <tr><td><code>DATABASE_URL</code></td><td>Render Postgres</td><td><code>postgresql://</code></td><td><span class="where rd">Render env</span></td></tr>
+    <tr><td><code>FRONTEND_ORIGIN</code></td><td>The Cloudflare Worker URL</td><td><code>https://</code></td><td><span class="where rd">Render env</span></td></tr>
+  </tbody></table>
+  <h3>Other keys</h3>
+  <p>Add all of these to <span class="where rd">Render env</span>.</p>
+  <table class="stack keys"><thead><tr><th>Secret</th><th>Get it from</th><th>Starts with</th><th>Needed</th></tr></thead><tbody>
+    <tr><td><code>ANTHROPIC_API_KEY</code></td><td>Anthropic</td><td><code>sk-ant-</code></td><td>Yes</td></tr>
+    <tr><td><code>BOSON_API_KEY</code></td><td>Boson AI</td><td></td><td>Yes</td></tr>
+    <tr><td><code>LIVEKIT_URL</code></td><td>LiveKit</td><td><code>wss://</code></td><td>Optional, avatar only</td></tr>
+    <tr><td><code>LIVEKIT_API_KEY</code></td><td>LiveKit</td><td><code>API</code></td><td>Optional, avatar only</td></tr>
+    <tr><td><code>LIVEKIT_API_SECRET</code></td><td>LiveKit</td><td></td><td>Optional, avatar only</td></tr>
+  </tbody></table>
+  <nav class="pager" aria-label="Docs pages"><a class="prev" href="#docs-api"><small>Previous</small>API reference</a><a class="next" href="#contribute"><small>Next</small>Contributing</a></nav>
+</article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ ARCHITECTURE ============ -->
+<style>
+.arch{background:var(--sand)}
+.arch header{text-align:center;margin-bottom:28px}.arch header .lede{margin:12px auto 0}
+.plate{position:relative;background:#FBF8F2;color-scheme:light;color:#1C2836;border:1px solid #E1D8C6;border-radius:22px;padding:18px}
+.plate .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.plate .hint{margin:0;color:#4F5E6F;font-size:14px}
+.views{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:#E8DFCA}
+.views button{font:500 14.5px var(--sans);border:0;border-radius:999px;min-height:38px;padding:0 16px;background:none;color:#4F5E6F;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
+.views button[aria-pressed=true]{background:#FFFDF8;color:#1C2836;box-shadow:0 1px 3px rgb(20 32 48/.15)}
+.dwrap{overflow-x:auto}
+#arch svg.diagram{width:100%;min-width:880px;height:auto;display:block}
+#arch .col{font:600 13px var(--sans);fill:#7895B2;text-anchor:middle;text-transform:none;letter-spacing:0}
+#arch .box{fill:#FFFDF8;stroke:#D9D0BD;stroke-width:1.5;transition:stroke .2s,fill .2s}
+#arch .node{cursor:pointer;outline:none;transition:opacity .25s}
+#arch .node:hover .box,#arch .node:focus-visible .box,#arch .node.on .box{stroke:#3D5878;stroke-width:2.5}#arch .node:focus-visible .box{stroke-dasharray:4 3}
+#arch .name{font:600 15px var(--sans);fill:#1C2836}#arch .sub{font:400 12px var(--sans);fill:#4F5E6F}
+#arch .line{fill:none;stroke:#7895B2;stroke-width:1.6;transition:stroke .2s,opacity .25s}#arch .line.dashed{stroke-dasharray:5 4}
+#arch .pill{fill:#F5EFE6;stroke:#D9D0BD}#arch .elabel{font:500 11px var(--sans);fill:#3D5878;text-anchor:middle}
+#arch .edge{transition:opacity .25s}#arch .edge.hidden{display:none}
+#arch .node.off .box{fill:#EDE7DA;stroke:#D9D0BD}#arch .node.off .logo{filter:grayscale(1);opacity:.35}#arch .node.off .name,#arch .node.off .sub{fill:#9AA5B1}
+#arch .focus .node:not(.on):not(.near),#arch .focus .edge:not(.on){opacity:.16}#arch .focus .edge.on .line{stroke:#3D5878;stroke-width:2.4}
+#arch #arrow path{fill:#7895B2}
+.acard{position:absolute;right:18px;bottom:18px;width:min(330px,calc(100% - 36px));background:#1C2836;color:#F5EFE6;border-radius:16px;padding:16px 18px;box-shadow:0 18px 40px rgb(20 32 48/.3);font-size:14.5px;line-height:1.5;animation:pop .2s ease-out}
+.acard[hidden]{display:none}.acard b{display:block;font-size:16px;margin-bottom:4px;padding-right:24px}
+.acard button{position:absolute;top:6px;right:8px;width:36px;height:36px;background:none;border:0;color:#AEBDCA;font-size:20px;cursor:pointer;border-radius:50%}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.rationale{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;font-size:14.5px}
+.rationale>b{font-size:15px}.rationale ul{margin:8px 0;padding-left:20px}.rationale li+li{margin-top:4px}.rationale>span{color:var(--muted)}
+</style>
+<section class="band arch" id="architecture">
+  <div class="wrap">
+    <header><h2>Beta architecture</h2><p class="lede">Switch views, then select a block to see what it does.</p></header>
+    <div class="plate" id="arch">
+      <div class="bar">
+        <p class="hint">Grey: not used in this view. Dashed: live updates from the API server.</p>
+        <div class="views" role="group" aria-label="View"><button type="button" data-view="c" aria-pressed="true">Consultant view</button><button type="button" data-view="i" aria-pressed="false">Interviewee view</button></div>
+      </div>
+      <div class="dwrap">
+<svg class="diagram" viewBox="0 0 1210 650" role="img" aria-label="Diligence Live system architecture">
+    <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+    <text x="140" y="14" class="col">People</text><text x="430" y="14" class="col">Edge</text><text x="740" y="14" class="col">Backend</text><text x="1050" y="14" class="col">AI & media</text>
+    <g class="edge" data-from="consultant" data-to="clerk" data-labels='{"c":"sign in"}' data-lx="285">
+  <path d="M240,135 C290,135 280,65 330,65" class="line" marker-end="url(#arrow)"/>
+  <rect y="82" height="20" rx="10" class="pill"/>
+  <text x="285" y="96" class="elabel"></text></g>
+<g class="edge" data-from="consultant" data-to="web" data-labels='{"c":"dashboard"}' data-lx="290">
+  <path d="M240,155 C300,155 270,305 330,305" class="line" marker-end="url(#arrow)"/>
+  <rect y="220" height="20" rx="10" class="pill"/>
+  <text x="290" y="234" class="elabel"></text></g>
+<g class="edge" data-from="interviewee" data-to="web" data-labels='{"i":"interview link"}' data-lx="290">
+  <path d="M240,465 C300,465 270,325 330,325" class="line" marker-end="url(#arrow)"/>
+  <rect y="390" height="20" rx="10" class="pill"/>
+  <text x="290" y="404" class="elabel"></text></g>
+<g class="edge" data-from="web" data-to="api" data-labels='{"c":"REST + token","i":"call state, by link"}' data-lx="585">
+  <path d="M530,315 C585,315 585,275 640,275" class="line" marker-end="url(#arrow)"/>
+  <rect y="275" height="20" rx="10" class="pill"/>
+  <text x="585" y="289" class="elabel"></text></g>
+<g class="edge" data-from="api" data-to="web" data-labels='{"c":"live call relay"}' data-lx="585">
+  <path d="M640,295 C590,295 590,335 530,335" class="line dashed" marker-end="url(#arrow)"/>
+  <rect y="335" height="20" rx="10" class="pill"/>
+  <text x="585" y="349" class="elabel"></text></g>
+<g class="edge" data-from="api" data-to="clerk" data-labels='{"c":"verify token"}' data-lx="690">
+  <path d="M740,240 C740,120 620,65 530,65" class="line" marker-end="url(#arrow)"/>
+  <rect y="110" height="20" rx="10" class="pill"/>
+  <text x="690" y="124" class="elabel"></text></g>
+<g class="edge" data-from="api" data-to="db" data-labels='{"c":"projects · findings","i":"save transcript"}' data-lx="740">
+  <path d="M740,310 L740,450" class="line" marker-end="url(#arrow)"/>
+  <rect y="370" height="20" rx="10" class="pill"/>
+  <text x="740" y="384" class="elabel"></text></g>
+<g class="edge" data-from="api" data-to="claude" data-labels='{"c":"findings · next round","i":"live questions"}' data-lx="895">
+  <path d="M840,265 C900,265 890,65 950,65" class="line" marker-end="url(#arrow)"/>
+  <rect y="130" height="20" rx="10" class="pill"/>
+  <text x="895" y="144" class="elabel"></text></g>
+<g class="edge" data-from="api" data-to="realtime" data-labels='{"i":"call key"}' data-lx="900">
+  <path d="M840,275 C895,275 895,235 950,235" class="line" marker-end="url(#arrow)"/>
+  <rect y="237" height="20" rx="10" class="pill"/>
+  <text x="900" y="251" class="elabel"></text></g>
+<g class="edge" data-from="api" data-to="avatar" data-labels='{"i":"start avatar"}' data-lx="900">
+  <path d="M840,290 C895,290 895,395 950,395" class="line" marker-end="url(#arrow)"/>
+  <rect y="340" height="20" rx="10" class="pill"/>
+  <text x="900" y="354" class="elabel"></text></g>
+<g class="edge" data-from="avatar" data-to="livekit" data-labels='{"i":"video"}' data-lx="1050">
+  <path d="M1050,430 L1050,520" class="line" marker-end="url(#arrow)"/>
+  <rect y="465" height="20" rx="10" class="pill"/>
+  <text x="1050" y="479" class="elabel"></text></g>
+<g class="edge" data-from="interviewee" data-to="realtime" data-labels='{"i":"live voice"}' data-lx="640">
+  <path d="M120,510 C120,630 300,630 500,630 L1165,630 C1200,630 1200,235 1155,235" class="line" marker-end="url(#arrow)"/>
+  <rect y="620" height="20" rx="10" class="pill"/>
+  <text x="640" y="634" class="elabel"></text></g>
+<g class="edge" data-from="interviewee" data-to="livekit" data-labels='{"i":"avatar video"}' data-lx="420">
+  <path d="M145,510 C145,600 300,600 500,600 L880,600 C920,600 910,560 950,560" class="line" marker-end="url(#arrow)"/>
+  <rect y="590" height="20" rx="10" class="pill"/>
+  <text x="420" y="604" class="elabel"></text></g>
+    <g class="node" id="n-consultant" data-id="consultant" data-views="c" tabindex="0" role="button" aria-label="Consultant: Runs the diligence: writes the thesis, approves the interview plan, sends interview links and reads the sourced findings.">
+  <rect x="40" y="110" width="200" height="70" rx="14" class="box" style="--brand:#475569"/>
+  <svg x="56" y="130" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="logo"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2 M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8"/></svg>
+  <text x="100" y="141" class="name">Consultant</text>
+  <text x="100" y="161" class="sub">Signed-in user</text></g>
+<g class="node" id="n-interviewee" data-id="interviewee" data-views="i" tabindex="0" role="button" aria-label="Interviewee: An expert or customer. Opens the interview link and talks to the AI interviewer in the browser. The link expires after 24 hours or when the call ends.">
+  <rect x="40" y="440" width="200" height="70" rx="14" class="box" style="--brand:#475569"/>
+  <svg x="56" y="460" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="logo"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2 M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8"/></svg>
+  <text x="100" y="471" class="name">Interviewee</text>
+  <text x="100" y="491" class="sub">Link, no account</text></g>
+<g class="node" id="n-clerk" data-id="clerk" data-views="c" tabindex="0" role="button" aria-label="Clerk: Signs consultants in with a one-time email code. The web app sends Clerk's session token with every API request.">
+  <rect x="330" y="30" width="200" height="70" rx="14" class="box" style="--brand:#6C47FF"/>
+  <svg x="346" y="50" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" class="logo"><path fill="#6C47FF" d="m21.47 20.829-2.881-2.881a.572.572 0 0 0-.7-.084 6.854 6.854 0 0 1-7.081 0 .576.576 0 0 0-.7.084l-2.881 2.881a.576.576 0 0 0-.103.69.57.57 0 0 0 .166.186 12 12 0 0 0 14.113 0 .58.58 0 0 0 .239-.423.576.576 0 0 0-.172-.453Zm.002-17.668-2.88 2.88a.569.569 0 0 1-.701.084A6.857 6.857 0 0 0 8.724 8.08a6.862 6.862 0 0 0-1.222 3.692 6.86 6.86 0 0 0 .978 3.764.573.573 0 0 1-.083.699l-2.881 2.88a.567.567 0 0 1-.864-.063A11.993 11.993 0 0 1 6.771 2.7a11.99 11.99 0 0 1 14.637-.405.566.566 0 0 1 .232.418.57.57 0 0 1-.168.448Zm-7.118 12.261a3.427 3.427 0 1 0 0-6.854 3.427 3.427 0 0 0 0 6.854Z"/></svg>
+  <text x="390" y="61" class="name">Clerk</text>
+  <text x="390" y="81" class="sub">Sign-in</text></g>
+<g class="node" id="n-web" data-id="web" data-views="ci" tabindex="0" role="button" aria-label="Web app: React dashboard and interview page, served from Cloudflare's edge. Holds no secret keys.">
+  <rect x="330" y="280" width="200" height="70" rx="14" class="box" style="--brand:#F38020"/>
+  <svg x="346" y="300" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" class="logo"><path fill="#F38020" d="m8.213.063 8.879 12.136-8.67 11.739h2.476l8.665-11.735-8.89-12.14Zm4.728 0 9.02 11.992-9.018 11.883h2.496L24 12.656v-1.199L15.434.063ZM7.178 2.02.01 11.398l-.01 1.2 7.203 9.644 1.238-1.676-6.396-8.556 6.361-8.313Z"/></svg>
+  <text x="390" y="311" class="name">Web app</text>
+  <text x="390" y="331" class="sub">Cloudflare Workers</text></g>
+<g class="node" id="n-api" data-id="api" data-views="ci" tabindex="0" role="button" aria-label="API server: Checks every request's sign-in token and project ownership, calls the AI services with keys that never leave the server, and relays a live call to the consultant.">
+  <rect x="640" y="240" width="200" height="70" rx="14" class="box" style="--brand:#111827"/>
+  <svg x="656" y="260" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" class="logo"><path fill="#111827" d="M18.263.007c-3.121-.147-5.744 2.109-6.192 5.082-.018.138-.045.272-.067.405-.696 3.703-3.936 6.507-7.827 6.507-1.388 0-2.691-.356-3.825-.979a.2024.2024 0 0 0-.302.178V24H12v-8.999c0-1.656 1.338-3 2.987-3h2.988c3.382 0 6.103-2.817 5.97-6.244-.12-3.084-2.61-5.603-5.682-5.75"/></svg>
+  <text x="700" y="271" class="name">API server</text>
+  <text x="700" y="291" class="sub">Render · Node.js</text></g>
+<g class="node" id="n-db" data-id="db" data-views="ci" tabindex="0" role="button" aria-label="PostgreSQL: Stores projects, claims, interviews, full transcripts, the quotes that back each finding, and API spend per project.">
+  <rect x="640" y="450" width="200" height="70" rx="14" class="box" style="--brand:#4169E1"/>
+  <svg x="656" y="470" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" class="logo"><path fill="#4169E1" d="M23.5594 14.7228a.5269.5269 0 0 0-.0563-.1191c-.139-.2632-.4768-.3418-1.0074-.2321-1.6533.3411-2.2935.1312-2.5256-.0191 1.342-2.0482 2.445-4.522 3.0411-6.8297.2714-1.0507.7982-3.5237.1222-4.7316a1.5641 1.5641 0 0 0-.1509-.235C21.6931.9086 19.8007.0248 17.5099.0005c-1.4947-.0158-2.7705.3461-3.1161.4794a9.449 9.449 0 0 0-.5159-.0816 8.044 8.044 0 0 0-1.3114-.1278c-1.1822-.0184-2.2038.2642-3.0498.8406-.8573-.3211-4.7888-1.645-7.2219.0788C.9359 2.1526.3086 3.8733.4302 6.3043c.0409.818.5069 3.334 1.2423 5.7436.4598 1.5065.9387 2.7019 1.4334 3.582.553.9942 1.1259 1.5933 1.7143 1.7895.4474.1491 1.1327.1441 1.8581-.7279.8012-.9635 1.5903-1.8258 1.9446-2.2069.4351.2355.9064.3625 1.39.3772a.0569.0569 0 0 0 .0004.0041 11.0312 11.0312 0 0 0-.2472.3054c-.3389.4302-.4094.5197-1.5002.7443-.3102.064-1.1344.2339-1.1464.8115-.0025.1224.0329.2309.0919.3268.2269.4231.9216.6097 1.015.6331 1.3345.3335 2.5044.092 3.3714-.6787-.017 2.231.0775 4.4174.3454 5.0874.2212.5529.7618 1.9045 2.4692 1.9043.2505 0 .5263-.0291.8296-.0941 1.7819-.3821 2.5557-1.1696 2.855-2.9059.1503-.8707.4016-2.8753.5388-4.1012.0169-.0703.0357-.1207.057-.1362.0007-.0005.0697-.0471.4272.0307a.3673.3673 0 0 0 .0443.0068l.2539.0223.0149.001c.8468.0384 1.9114-.1426 2.5312-.4308.6438-.2988 1.8057-1.0323 1.5951-1.6698zM2.371 11.8765c-.7435-2.4358-1.1779-4.8851-1.2123-5.5719-.1086-2.1714.4171-3.6829 1.5623-4.4927 1.8367-1.2986 4.8398-.5408 6.108-.13-.0032.0032-.0066.0061-.0098.0094-2.0238 2.044-1.9758 5.536-1.9708 5.7495-.0002.0823.0066.1989.0162.3593.0348.5873.0996 1.6804-.0735 2.9184-.1609 1.1504.1937 2.2764.9728 3.0892.0806.0841.1648.1631.2518.2374-.3468.3714-1.1004 1.1926-1.9025 2.1576-.5677.6825-.9597.5517-1.0886.5087-.3919-.1307-.813-.5871-1.2381-1.3223-.4796-.839-.9635-2.0317-1.4155-3.5126zm6.0072 5.0871c-.1711-.0428-.3271-.1132-.4322-.1772.0889-.0394.2374-.0902.4833-.1409 1.2833-.2641 1.4815-.4506 1.9143-1.0002.0992-.126.2116-.2687.3673-.4426a.3549.3549 0 0 0 .0737-.1298c.1708-.1513.2724-.1099.4369-.0417.156.0646.3078.26.3695.4752.0291.1016.0619.2945-.0452.4444-.9043 1.2658-2.2216 1.2494-3.1676 1.0128zm2.094-3.988-.0525.141c-.133.3566-.2567.6881-.3334 1.003-.6674-.0021-1.3168-.2872-1.8105-.8024-.6279-.6551-.9131-1.5664-.7825-2.5004.1828-1.3079.1153-2.4468.079-3.0586-.005-.0857-.0095-.1607-.0122-.2199.2957-.2621 1.6659-.9962 2.6429-.7724.4459.1022.7176.4057.8305.928.5846 2.7038.0774 3.8307-.3302 4.7363-.084.1866-.1633.3629-.2311.5454zm7.3637 4.5725c-.0169.1768-.0358.376-.0618.5959l-.146.4383a.3547.3547 0 0 0-.0182.1077c-.0059.4747-.054.6489-.115.8693-.0634.2292-.1353.4891-.1794 1.0575-.11 1.4143-.8782 2.2267-2.4172 2.5565-1.5155.3251-1.7843-.4968-2.0212-1.2217a6.5824 6.5824 0 0 0-.0769-.2266c-.2154-.5858-.1911-1.4119-.1574-2.5551.0165-.5612-.0249-1.9013-.3302-2.6462.0044-.2932.0106-.5909.019-.8918a.3529.3529 0 0 0-.0153-.1126 1.4927 1.4927 0 0 0-.0439-.208c-.1226-.4283-.4213-.7866-.7797-.9351-.1424-.059-.4038-.1672-.7178-.0869.067-.276.1831-.5875.309-.9249l.0529-.142c.0595-.16.134-.3257.213-.5012.4265-.9476 1.0106-2.2453.3766-5.1772-.2374-1.0981-1.0304-1.6343-2.2324-1.5098-.7207.0746-1.3799.3654-1.7088.5321a5.6716 5.6716 0 0 0-.1958.1041c.0918-1.1064.4386-3.1741 1.7357-4.4823a4.0306 4.0306 0 0 1 .3033-.276.3532.3532 0 0 0 .1447-.0644c.7524-.5706 1.6945-.8506 2.802-.8325.4091.0067.8017.0339 1.1742.081 1.939.3544 3.2439 1.4468 4.0359 2.3827.8143.9623 1.2552 1.9315 1.4312 2.4543-1.3232-.1346-2.2234.1268-2.6797.779-.9926 1.4189.543 4.1729 1.2811 5.4964.1353.2426.2522.4522.2889.5413.2403.5825.5515.9713.7787 1.2552.0696.087.1372.1714.1885.245-.4008.1155-1.1208.3825-1.0552 1.717-.0123.1563-.0423.4469-.0834.8148-.0461.2077-.0702.4603-.0994.7662zm.8905-1.6211c-.0405-.8316.2691-.9185.5967-1.0105a2.8566 2.8566 0 0 0 .135-.0406 1.202 1.202 0 0 0 .1342.103c.5703.3765 1.5823.4213 3.0068.1344-.2016.1769-.5189.3994-.9533.6011-.4098.1903-1.0957.333-1.7473.3636-.7197.0336-1.0859-.0807-1.1721-.151zm.5695-9.2712c-.0059.3508-.0542.6692-.1054 1.0017-.055.3576-.112.7274-.1264 1.1762-.0142.4368.0404.8909.0932 1.3301.1066.887.216 1.8003-.2075 2.7014a3.5272 3.5272 0 0 1-.1876-.3856c-.0527-.1276-.1669-.3326-.3251-.6162-.6156-1.1041-2.0574-3.6896-1.3193-4.7446.3795-.5427 1.3408-.5661 2.1781-.463zm.2284 7.0137a12.3762 12.3762 0 0 0-.0853-.1074l-.0355-.0444c.7262-1.1995.5842-2.3862.4578-3.4385-.0519-.4318-.1009-.8396-.0885-1.2226.0129-.4061.0666-.7543.1185-1.0911.0639-.415.1288-.8443.1109-1.3505.0134-.0531.0188-.1158.0118-.1902-.0457-.4855-.5999-1.938-1.7294-3.253-.6076-.7073-1.4896-1.4972-2.6889-2.0395.5251-.1066 1.2328-.2035 2.0244-.1859 2.0515.0456 3.6746.8135 4.8242 2.2824a.908.908 0 0 1 .0667.1002c.7231 1.3556-.2762 6.2751-2.9867 10.5405zm-8.8166-6.1162c-.025.1794-.3089.4225-.6211.4225a.5821.5821 0 0 1-.0809-.0056c-.1873-.026-.3765-.144-.5059-.3156-.0458-.0605-.1203-.178-.1055-.2844.0055-.0401.0261-.0985.0925-.1488.1182-.0894.3518-.1226.6096-.0867.3163.0441.6426.1938.6113.4186zm7.9305-.4114c.0111.0792-.049.201-.1531.3102-.0683.0717-.212.1961-.4079.2232a.5456.5456 0 0 1-.075.0052c-.2935 0-.5414-.2344-.5607-.3717-.024-.1765.2641-.3106.5611-.352.297-.0414.6111.0088.6356.1851z"/></svg>
+  <text x="700" y="481" class="name">PostgreSQL</text>
+  <text x="700" y="501" class="sub">Render</text></g>
+<g class="node" id="n-claude" data-id="claude" data-views="ci" tabindex="0" role="button" aria-label="Claude: Opus checks each thesis claim against the interview quotes, plans the next round and edits the report. Haiku updates the questions during a live call.">
+  <rect x="950" y="30" width="200" height="70" rx="14" class="box" style="--brand:#D97757"/>
+  <svg x="966" y="50" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" class="logo"><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>
+  <text x="1010" y="61" class="name">Claude</text>
+  <text x="1010" y="81" class="sub">Anthropic API</text></g>
+<g class="node" id="n-realtime" data-id="realtime" data-views="i" tabindex="0" role="button" aria-label="Higgs Realtime: Speech-to-speech AI interviewer. The browser connects directly with a 10-minute key that the API server issues for one call.">
+  <rect x="950" y="200" width="200" height="70" rx="14" class="box" style="--brand:#17b726"/>
+  <svg x="969" y="220" width="24" height="30" viewBox="385 206.67757 50.493656 60.1814" aria-hidden="true" class="logo"><defs /> <g id="Canvas_1" fill="none" stroke-opacity="1" stroke="none" fill-opacity="1" stroke-dasharray="none"> <g id="Canvas_1_Layer_1"> <g id="Graphic_2"> <rect x="385" y="206.67781" width="2.9651696" height="60.18116" fill="#22282b" /> </g> <g id="Graphic_3"> <path d="M 398.5924 266.85873 L 395.62724 266.85873 C 395.62724 265.41342 396.6549 262.83383 398.3479 258.75682 C 399.40123 256.22132 400.84334 252.74953 400.84334 251.7916 C 400.84334 250.83527 399.40123 247.3763 398.3487 244.85203 C 396.6549 240.78865 395.62724 238.21707 395.62724 236.77096 C 395.62724 235.32485 396.6549 232.74926 398.3479 228.67787 C 399.40123 226.14717 400.84334 222.6818 400.84334 221.72387 C 400.84334 220.76674 399.40123 217.30136 398.3479 214.77067 C 396.6549 210.69847 395.62724 208.12369 395.62724 206.67757 L 398.5924 206.67757 C 398.5924 207.6347 400.0345 211.10008 401.08703 213.63157 C 402.78084 217.70297 403.8085 220.27856 403.8085 221.72387 C 403.8085 223.16998 402.78084 225.74556 401.08703 229.81696 C 400.0345 232.34765 398.5924 235.81303 398.5924 236.77096 C 398.5924 237.72728 400.0345 241.18625 401.08623 243.71053 C 402.78084 247.7739 403.8085 250.3455 403.8085 251.7916 C 403.8085 253.2369 402.78084 255.8173 401.08703 259.8943 C 400.0345 262.429 398.5924 265.9008 398.5924 266.85873 Z" fill="#1d7028" /> </g> <g id="Graphic_4"> <path d="M 409.2193 266.85873 L 406.25415 266.85873 C 406.25415 263.7204 409.13595 260.94603 411.92396 258.26223 C 414.2647 256.0097 416.68475 253.6802 416.68475 251.80362 C 416.68475 249.92785 414.2655 247.60397 411.92477 245.35705 C 409.13675 242.67885 406.25415 239.91008 406.25415 236.77096 C 406.25415 233.63184 409.13595 230.85986 411.92396 228.17846 C 414.2647 225.92753 416.68475 223.60044 416.68475 221.72387 C 416.68475 219.8473 414.2647 217.5202 411.92396 215.27007 C 409.13595 212.58867 406.25415 209.8167 406.25415 206.67757 L 409.2193 206.67757 C 409.2193 208.55415 411.6402 210.88124 413.9801 213.13217 C 416.7681 215.81277 419.6507 218.58475 419.6507 221.72387 C 419.6507 224.86299 416.7681 227.63497 413.9801 230.31636 C 411.6402 232.5673 409.2193 234.89438 409.2193 236.77096 C 409.2193 238.64674 411.6394 240.9698 413.9793 243.21754 C 416.7673 245.89573 419.6507 248.6645 419.6507 251.80362 C 419.6507 254.94194 416.7681 257.71633 413.9801 260.39933 C 411.6402 262.65267 409.2193 264.98216 409.2193 266.85873 Z" fill="#17b726" /> </g> <g id="Graphic_5"> <path d="M 419.84615 266.85873 L 416.881 266.85873 C 416.881 262.1653 421.48385 259.95283 425.54483 258.0001 C 429.7629 255.97202 432.5277 254.44654 432.5277 251.81485 C 432.5277 249.18315 429.7629 247.65768 425.544 245.6296 C 421.48385 243.67686 416.881 241.4644 416.881 236.77096 C 416.881 232.0759 421.48385 229.86345 425.54483 227.91072 C 429.7629 225.88264 432.5277 224.35637 432.5277 221.72387 C 432.5277 219.09137 429.7621 217.5651 425.544 215.537 C 421.48305 213.58428 416.881 211.37102 416.881 206.67757 L 419.84615 206.67757 C 419.84615 209.30927 422.6109 210.83555 426.829 212.86443 C 430.89 214.81636 435.49366 217.02962 435.49366 221.72387 C 435.49366 226.41812 430.8908 228.63137 426.8298 230.5833 C 422.6117 232.61139 419.84615 234.13846 419.84615 236.77096 C 419.84615 239.40266 422.6109 240.92813 426.8298 242.957 C 430.89 244.90894 435.49366 247.1214 435.49366 251.81485 C 435.49366 256.5083 430.8908 258.72155 426.8298 260.67268 C 422.6109 262.70076 419.84615 264.22704 419.84615 266.85873 Z" fill="#12ff23" /> </g> </g> </g></svg>
+  <text x="1010" y="231" class="name">Higgs Realtime</text>
+  <text x="1010" y="251" class="sub">Boson AI · voice</text></g>
+<g class="node" id="n-avatar" data-id="avatar" data-views="i" tabindex="0" role="button" aria-label="Higgs Avatar: Gives the interviewer a face: a video avatar that lip-syncs to the AI voice, started by the API server for each call.">
+  <rect x="950" y="360" width="200" height="70" rx="14" class="box" style="--brand:#17b726"/>
+  <svg x="969" y="380" width="24" height="30" viewBox="385 206.67757 50.493656 60.1814" aria-hidden="true" class="logo"><defs /> <g id="Canvas_1" fill="none" stroke-opacity="1" stroke="none" fill-opacity="1" stroke-dasharray="none"> <g id="Canvas_1_Layer_1"> <g id="Graphic_2"> <rect x="385" y="206.67781" width="2.9651696" height="60.18116" fill="#22282b" /> </g> <g id="Graphic_3"> <path d="M 398.5924 266.85873 L 395.62724 266.85873 C 395.62724 265.41342 396.6549 262.83383 398.3479 258.75682 C 399.40123 256.22132 400.84334 252.74953 400.84334 251.7916 C 400.84334 250.83527 399.40123 247.3763 398.3487 244.85203 C 396.6549 240.78865 395.62724 238.21707 395.62724 236.77096 C 395.62724 235.32485 396.6549 232.74926 398.3479 228.67787 C 399.40123 226.14717 400.84334 222.6818 400.84334 221.72387 C 400.84334 220.76674 399.40123 217.30136 398.3479 214.77067 C 396.6549 210.69847 395.62724 208.12369 395.62724 206.67757 L 398.5924 206.67757 C 398.5924 207.6347 400.0345 211.10008 401.08703 213.63157 C 402.78084 217.70297 403.8085 220.27856 403.8085 221.72387 C 403.8085 223.16998 402.78084 225.74556 401.08703 229.81696 C 400.0345 232.34765 398.5924 235.81303 398.5924 236.77096 C 398.5924 237.72728 400.0345 241.18625 401.08623 243.71053 C 402.78084 247.7739 403.8085 250.3455 403.8085 251.7916 C 403.8085 253.2369 402.78084 255.8173 401.08703 259.8943 C 400.0345 262.429 398.5924 265.9008 398.5924 266.85873 Z" fill="#1d7028" /> </g> <g id="Graphic_4"> <path d="M 409.2193 266.85873 L 406.25415 266.85873 C 406.25415 263.7204 409.13595 260.94603 411.92396 258.26223 C 414.2647 256.0097 416.68475 253.6802 416.68475 251.80362 C 416.68475 249.92785 414.2655 247.60397 411.92477 245.35705 C 409.13675 242.67885 406.25415 239.91008 406.25415 236.77096 C 406.25415 233.63184 409.13595 230.85986 411.92396 228.17846 C 414.2647 225.92753 416.68475 223.60044 416.68475 221.72387 C 416.68475 219.8473 414.2647 217.5202 411.92396 215.27007 C 409.13595 212.58867 406.25415 209.8167 406.25415 206.67757 L 409.2193 206.67757 C 409.2193 208.55415 411.6402 210.88124 413.9801 213.13217 C 416.7681 215.81277 419.6507 218.58475 419.6507 221.72387 C 419.6507 224.86299 416.7681 227.63497 413.9801 230.31636 C 411.6402 232.5673 409.2193 234.89438 409.2193 236.77096 C 409.2193 238.64674 411.6394 240.9698 413.9793 243.21754 C 416.7673 245.89573 419.6507 248.6645 419.6507 251.80362 C 419.6507 254.94194 416.7681 257.71633 413.9801 260.39933 C 411.6402 262.65267 409.2193 264.98216 409.2193 266.85873 Z" fill="#17b726" /> </g> <g id="Graphic_5"> <path d="M 419.84615 266.85873 L 416.881 266.85873 C 416.881 262.1653 421.48385 259.95283 425.54483 258.0001 C 429.7629 255.97202 432.5277 254.44654 432.5277 251.81485 C 432.5277 249.18315 429.7629 247.65768 425.544 245.6296 C 421.48385 243.67686 416.881 241.4644 416.881 236.77096 C 416.881 232.0759 421.48385 229.86345 425.54483 227.91072 C 429.7629 225.88264 432.5277 224.35637 432.5277 221.72387 C 432.5277 219.09137 429.7621 217.5651 425.544 215.537 C 421.48305 213.58428 416.881 211.37102 416.881 206.67757 L 419.84615 206.67757 C 419.84615 209.30927 422.6109 210.83555 426.829 212.86443 C 430.89 214.81636 435.49366 217.02962 435.49366 221.72387 C 435.49366 226.41812 430.8908 228.63137 426.8298 230.5833 C 422.6117 232.61139 419.84615 234.13846 419.84615 236.77096 C 419.84615 239.40266 422.6109 240.92813 426.8298 242.957 C 430.89 244.90894 435.49366 247.1214 435.49366 251.81485 C 435.49366 256.5083 430.8908 258.72155 426.8298 260.67268 C 422.6109 262.70076 419.84615 264.22704 419.84615 266.85873 Z" fill="#12ff23" /> </g> </g> </g></svg>
+  <text x="1010" y="391" class="name">Higgs Avatar</text>
+  <text x="1010" y="411" class="sub">Boson AI · video</text></g>
+<g class="node" id="n-livekit" data-id="livekit" data-views="i" tabindex="0" role="button" aria-label="LiveKit: Carries the avatar's video to the interviewee's browser in a private room created for one call.">
+  <rect x="950" y="520" width="200" height="70" rx="14" class="box" style="--brand:#111827"/>
+  <svg x="966" y="540" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" class="logo"><path fill="#111827" d="M0 0v24h14.4v-4.799h4.8V24H24v-4.8h-4.799v-4.8h-4.8v4.8H4.8V0H0zm14.4 14.4V9.602h4.801V4.8H24V0h-4.8v4.8h-4.8v4.8H9.6v4.8h4.8z"/></svg>
+  <text x="1010" y="551" class="name">LiveKit</text>
+  <text x="1010" y="571" class="sub">Real-time video</text></g>
+  </svg>
+      </div>
+      <div class="acard" id="acard" role="status" aria-live="polite" hidden><button type="button" aria-label="Close">×</button><b></b><span></span></div>
+    </div>
+    <div class="rationale"><b>Changes since alpha (2 Dec → 19 Dec)</b>
+      <ul>
+        <li><b>Clerk sign-in added.</b> Consultants sign in, and the API server verifies the Clerk token on every request, because outside testers now share one deployment.</li>
+        <li><b>Projects have an owner.</b> The API refuses another user’s projects and interviews.</li>
+        <li><b>Interview links expire</b> after 24 hours or when the call ends; the voice key, avatar and question updates work only for a live link.</li>
+      </ul>
+      <span>Hosting and the AI services are unchanged.</span></div>
+  </div>
+</section>
+
+<!-- ============ CONTRIBUTE ============ -->
+<style>
+.contrib{position:relative;overflow:hidden;background:var(--hero);color:var(--hero-ink)}
+.contrib .tiles{-webkit-mask-image:radial-gradient(90% 90% at 15% 10%,#000 30%,transparent 80%);mask-image:radial-gradient(90% 90% at 15% 10%,#000 30%,transparent 80%)}
+.contrib .wrap{position:relative}
+.contrib header{display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px}.contrib .triage{max-width:600px;margin:0;font-size:15px;line-height:1.55;opacity:.9}.contrib .c-docs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 28px;margin:0;font-size:14px}.contrib .c-docs a{color:inherit;font-weight:600}
+.ev{max-width:720px;margin:44px auto 0;padding:22px 26px;border-radius:16px;background:rgb(255 255 255/.08);border:1px solid rgb(255 255 255/.2);text-align:left}
+.ev h3{margin:0 0 16px;font-size:17px;line-height:1.3}
+.ev ol{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.ev li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:baseline}
+.ev .k{font-size:13px;font-weight:600;opacity:.75}
+.ev a{color:inherit;font-weight:600;text-underline-offset:3px}
+.ev b{font-weight:600}
+.ev small{display:block;margin-top:4px;font-size:13.5px;line-height:1.5;opacity:.82}
+@media (max-width:560px){.ev{padding:18px}.ev li{grid-template-columns:minmax(0,1fr);gap:2px}}
+.contrib header .btn.solid{background:light-dark(#F5EFE6,#F1EADD);color:#142030}.contrib header .btn.solid:hover{background:#FFFFFF}
+.c-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.c-card{background:var(--bg);color:var(--ink);border-radius:20px;padding:24px}
+.c-card h3{margin-bottom:14px}.c-card a:not(.btn){color:var(--deep)}
+.flowline{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.flowline li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:center;font-size:15.5px;line-height:1.4}
+.flowline svg{width:36px;height:36px;padding:8px;border-radius:50%;background:var(--sand);color:var(--deep)}
+.evidence dl{margin:0;display:grid;gap:12px}.evidence dt{font-size:13.5px;font-weight:700;color:var(--deep)}.evidence dd{margin:2px 0 0;font-size:15.5px}
+.c-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+@media(max-width:639px){.c-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band contrib" id="contribute">
+  <div class="tiles" aria-hidden="true"><b style="--c:1;--r:1"></b><b class="p" style="--c:4;--r:0"></b><b class="d" style="--c:8;--r:2"></b><b style="--c:12;--r:1"></b><b class="p" style="--c:2;--r:4;animation-delay:-3s"></b><b style="--c:16;--r:0"></b><b class="d" style="--c:6;--r:6"></b></div>
+  <div class="wrap">
+    <header>
+      <h2>Found a bug? Have an idea?</h2>
+      <div class="cta"><a class="btn solid" data-link="bugTemplate" href="#">Report a bug</a><a class="btn solid" data-link="featureTemplate" href="#">Suggest a feature</a></div>
+      <p class="triage">We triage every new issue within 2 business days: we reply, add a label (bug / enhancement) and a priority. Critical bugs (the app won’t load, data is lost) get a reply within 24 hours.</p>
+      <p class="c-docs"><a data-link="contributing" href="#">CONTRIBUTING.md</a><a data-link="conduct" href="#">CODE_OF_CONDUCT.md</a></p>
+    </header>
+    <div class="ev" role="group" aria-labelledby="ev-h">
+      <h3 id="ev-h">From an outside report to a decision</h3>
+      <ol>
+        <li><span class="k">Reported</span><div><a href="https://github.com/OliviaY1/dilligence-agent/issues/20" target="_blank" rel="noopener">#20 · Findings shows a raw API error when I press Refresh</a><small>Filed by Enmingzz, an outside tester, on 20 Dec 2026</small></div></li>
+        <li><span class="k">Our reply</span><div><a href="https://github.com/OliviaY1/dilligence-agent/issues/20#issuecomment-7893910885" target="_blank" rel="noopener">Reproduced it, labelled it a bug, medium priority</a><small>Luke Zhang, 7 minutes later</small></div></li>
+        <li><span class="k">Decision</span><div><b>Deferred until after the beta</b><small>Saved findings aren’t affected. The fix will show a short message instead of the raw error and log the details on the server.</small></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ FOOTER + LIGHTBOX ============ -->
+<style>
+.foot{background:#1C2836;color:#E8DFCA;padding:44px max(5vw,16px) 34px}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:20px 48px;justify-content:space-between;align-items:center}
+.foot a{color:#E8DFCA}.foot nav{display:flex;flex-wrap:wrap;gap:10px 24px}.foot p{margin:6px 0 0;color:#AEBDCA;font-size:14.5px}.foot .brand{color:#F5EFE6}
+#lb{border:0;padding:0;background:transparent;max-width:min(1300px,94vw);max-height:92vh;overflow:visible}
+#lb::backdrop{background:rgb(18 26 35/.78)}
+#lb[open]{animation:lbin .25s ease-out}
+@keyframes lbin{from{opacity:0;transform:scale(.97)}}
+#lb img{max-height:86vh;width:auto;border-radius:12px;background:#F8FAFC;box-shadow:0 30px 80px rgb(0 0 0/.4)}
+#lb p{color:#F5EFE6;font-size:14.5px;margin:10px 0 0;text-align:center}
+#lb button{position:absolute;top:-16px;right:-16px;width:44px;height:44px;border-radius:50%;border:0;background:#F5EFE6;color:#1C2836;font-size:22px;cursor:pointer;box-shadow:0 6px 18px rgb(0 0 0/.3)}
+</style>
+<footer class="foot">
+  <div class="wrap">
+    <div><a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#7895B2"/><path d="M9 20.5c0-4 2-7 5.5-8.5l.8 1.6c-2 1-3 2.5-3.1 4.1h2.4v5.3H9zm8.6 0c0-4 2-7 5.5-8.5l.8 1.6c-2 1-3 2.5-3.1 4.1h2.4v5.3h-5.6z" fill="#F5EFE6"/></svg>Diligence Live</a><p>Beta, 2026 · Built by team Catalyst</p></div>
+    <nav aria-label="Footer"><a data-link="app" href="https://diligence-frontend.dilligence-agent.workers.dev/">Try the demo</a><a href="#docs-getting-started">Docs</a><a data-link="repo" href="#">GitHub</a><a data-link="license" href="#">Apache-2.0 license</a></nav>
+  </div>
+</footer>
+<dialog id="lb" aria-label="Enlarged screenshot"><button type="button" aria-label="Close">×</button><img alt=""><p></p></dialog>
+
+<script>
+{
+/* ---- Fill in these links once; every matching button and link updates. Empty = marked "link to add". ---- */
+const LINKS = {
+  app: "https://diligence-frontend.dilligence-agent.workers.dev/",
+  repo: "https://github.com/OliviaY1/dilligence-agent",
+  license: "https://github.com/OliviaY1/dilligence-agent/blob/main/LICENSE",
+  // Issue templates: .github/ISSUE_TEMPLATE/bug_report.md and feature_request.md
+  bugTemplate: "https://github.com/OliviaY1/dilligence-agent/issues/new?template=bug_report.md",
+  featureTemplate: "https://github.com/OliviaY1/dilligence-agent/issues/new?template=feature_request.md",
+  contributing: "https://github.com/OliviaY1/dilligence-agent/blob/main/CONTRIBUTING.md",
+  conduct: "https://github.com/OliviaY1/dilligence-agent/blob/main/CODE_OF_CONDUCT.md"
+};
+for (const a of document.querySelectorAll("[data-link]")) {
+  const url = LINKS[a.dataset.link];
+  if (url) { a.href = url; a.target = "_blank"; a.rel = "noopener"; }
+  else { a.classList.add(a.classList.contains("btn") ? "missing" : "todo"); a.removeAttribute("href"); a.title = "Link to add in LINKS"; a.textContent += " (link to add)"; }
+}
+
+/* ---- Video: data-src may be an .mp4/.webm file or a YouTube link ---- */
+for (const v of document.querySelectorAll(".video[data-src]")) {
+  const src = v.dataset.src.trim();
+  if (!src) continue;
+  const yt = src.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/);
+  const el = document.createElement(yt ? "iframe" : "video");
+  if (yt) { el.src = "https://www.youtube-nocookie.com/embed/" + yt[1]; el.allow = "fullscreen; picture-in-picture"; el.allowFullscreen = true; }
+  else { el.src = src; el.controls = true; el.preload = "metadata"; el.playsInline = true; if (v.dataset.poster) el.poster = v.dataset.poster; }
+  el.title = v.dataset.title || "Video";
+  v.replaceChildren(el);
+}
+
+/* ---- Copy buttons ---- */
+for (const b of document.querySelectorAll("[data-copy]")) {
+  b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(b.previousElementSibling.innerText.trim()); b.textContent = "Copied"; }
+    catch { b.textContent = "Select and copy"; }
+    setTimeout(() => (b.textContent = "Copy"), 1600);
+  });
+}
+
+/* ---- Tutorial videos: one clip per tab. The selected clip plays while the section is on screen; in auto mode the next tab starts when it ends. ---- */
+const tour = document.getElementById("tourbox");
+const tabs = [...tour.querySelectorAll(".tab")], panes = [...tour.querySelectorAll(".pane")];
+const vids = panes.map(p => p.querySelector("video"));
+const snd = tour.querySelector(".snd");
+function setSound(on) { vids.forEach(v => { if (v) v.muted = !on; }); snd.setAttribute("aria-pressed", String(on)); }
+snd.addEventListener("click", e => { e.stopPropagation(); setSound(snd.getAttribute("aria-pressed") !== "true"); });
+snd.addEventListener("pointerdown", e => e.stopPropagation());
+vids.forEach(v => v && v.addEventListener("volumechange", () => { if ((snd.getAttribute("aria-pressed") === "true") === v.muted) setSound(!v.muted); }));
+let cur = 0, auto = true, inView = false;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (reduce) auto = false;
+function bar(k, u) { tabs[k].querySelector(".bar").style.width = (u * 100).toFixed(1) + "%"; }
+function playCur() { const v = vids[cur]; if (!v || !inView || reduce) return; v.play().catch(() => {}); }
+function show(i, focus) {
+  cur = (i + tabs.length) % tabs.length;
+  tabs.forEach((t, k) => { t.setAttribute("aria-selected", String(k === cur)); t.tabIndex = k === cur ? 0 : -1; bar(k, 0); });
+  panes.forEach((p, k) => p.classList.toggle("on", k === cur));
+  vids.forEach((v, k) => { if (k !== cur && v) { v.pause(); v.currentTime = 0; } });
+  if (vids[cur]) { vids[cur].currentTime = 0; vids[cur].preload = "auto"; }
+  if (vids[cur + 1]) vids[cur + 1].preload = "auto";
+  playCur();
+  if (focus) tabs[cur].focus();
+}
+function stopAuto() { auto = false; tour.classList.remove("auto"); }
+vids.forEach((v, k) => {
+  if (!v) return;
+  v.addEventListener("timeupdate", () => { if (k === cur && v.duration) bar(k, v.currentTime / v.duration); });
+  v.addEventListener("ended", () => { if (k !== cur) return; bar(k, 1); if (auto) show(cur + 1); });
+  v.addEventListener("play", () => { if (k !== cur) v.pause(); });
+});
+tabs.forEach((t, k) => {
+  t.addEventListener("click", () => { stopAuto(); show(k); });
+  t.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); stopAuto(); show(cur + 1, true); }
+    if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); stopAuto(); show(cur - 1, true); }
+  });
+});
+const tourSeen = new IntersectionObserver(es => { for (const e of es) { inView = e.isIntersecting; if (inView) playCur(); else vids[cur]?.pause(); } }, { threshold: 0.35 });
+tourSeen.observe(tour);
+tour.querySelector(".panes").addEventListener("pointerdown", stopAuto, { once: true });
+
+/* ---- Lightbox for screenshots ---- */
+const lb = document.getElementById("lb");
+for (const img of document.querySelectorAll("img.zoom")) {
+  img.addEventListener("click", () => {
+    lb.querySelector("img").src = img.currentSrc || img.src;
+    lb.querySelector("img").alt = img.alt;
+    lb.querySelector("p").textContent = img.alt;
+    try { lb.showModal(); } catch { lb.setAttribute("open", ""); }
+  });
+}
+lb.addEventListener("click", e => { if (e.target === lb || e.target.tagName === "BUTTON") lb.close(); });
+
+/* ---- Setup guide: two modes as tabs; #setup-website / #setup-deploy open one (old #docs-setup links land here) ---- */
+/* Two-button switches (setup guide, user journeys): one panel shown at a time */
+function makeSwitch(list) {
+  const tabs = [...list.querySelectorAll("[role=tab]")];
+  function set(id, focus) {
+    for (const t of tabs) {
+      const on = t.getAttribute("aria-controls") === id;
+      t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+      if (on && focus) t.focus();
+    }
+  }
+  tabs.forEach((t, k) => {
+    t.addEventListener("click", () => set(t.getAttribute("aria-controls")));
+    t.addEventListener("keydown", e => {
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) { e.preventDefault(); set(tabs[(k + 1) % tabs.length].getAttribute("aria-controls"), true); }
+    });
+  });
+  return set;
+}
+const setMode = makeSwitch(document.querySelector("#setup .modes"));
+makeSwitch(document.querySelector("#how .modes"));
+for (const a of document.querySelectorAll("[data-mode]")) a.addEventListener("click", e => {
+  e.preventDefault(); setMode(a.dataset.mode); document.getElementById("setup").scrollIntoView();
+});
+
+/* ---- Docs: one page at a time inside the Documentation section; #docs-* links open that page ---- */
+const docs = [...document.querySelectorAll("article.doc")];
+const navLinks = [...document.querySelectorAll(".links a")];
+function showDoc(id) {
+  const doc = docs.find(d => d.id === id) || docs[0];
+  docs.forEach(d => d.classList.toggle("on", d === doc));
+  for (const a of document.querySelectorAll(".side a")) a.setAttribute("aria-current", String(a.getAttribute("href") === "#" + doc.id));
+}
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h === "setup-website" || h === "setup-deploy" || h === "docs-setup") {
+    setMode(h === "setup-deploy" ? "setup-deploy" : "setup-website");
+    requestAnimationFrame(() => document.getElementById("setup").scrollIntoView()); return;
+  }
+  if (docs.some(d => d.id === h)) { showDoc(h); requestAnimationFrame(() => document.getElementById("docs").scrollIntoView()); return; }
+  const target = h && document.getElementById(h);
+  const inDoc = target && target.closest("article.doc");
+  if (inDoc) showDoc(inDoc.id);
+  if (target) requestAnimationFrame(() => target.scrollIntoView());
+}
+showDoc("");
+addEventListener("hashchange", route);
+route();
+
+/* ---- Highlight the current section in the nav ---- */
+const spy = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting)
+    for (const a of navLinks) a.setAttribute("aria-current", String(a.getAttribute("href") === "#" + e.target.id));
+}, { rootMargin: "-45% 0px -50% 0px" });
+["watch", "tour", "setup", "how", "docs", "architecture", "contribute"].forEach(id => { const s = document.getElementById(id); if (s) spy.observe(s); });
+
+if (reduce) document.querySelectorAll(".flow .dot").forEach(d => d.remove());
+
+/* ---- Architecture diagram ---- */
+const arch = document.getElementById("arch");
+const svg = arch.querySelector("svg.diagram");
+const acard = document.getElementById("acard");
+const VIEW_NAME = { c: "consultant", i: "interviewee" };
+let view = "c", current = null;
+function info(node) {
+  const [title, ...rest] = node.getAttribute("aria-label").split(": ");
+  return [title + " · " + node.querySelector(".sub").textContent, rest.join(": ")];
+}
+function select(id) {
+  current = id;
+  svg.classList.toggle("focus", !!id);
+  svg.querySelectorAll(".node").forEach(n => n.classList.toggle("on", n.dataset.id === id));
+  const near = new Set();
+  svg.querySelectorAll(".edge:not(.hidden)").forEach(e => {
+    const on = !!id && (e.dataset.from === id || e.dataset.to === id);
+    e.classList.toggle("on", on);
+    if (on) { near.add(e.dataset.from); near.add(e.dataset.to); }
+  });
+  svg.querySelectorAll(".node").forEach(n => n.classList.toggle("near", near.has(n.dataset.id)));
+  acard.hidden = !id;
+  if (id) {
+    const node = svg.querySelector("#n-" + id);
+    const [t, d] = info(node);
+    const off = !node.dataset.views.includes(view);
+    acard.querySelector("b").textContent = t;
+    acard.querySelector("span").textContent = (off ? "Not used in the " + VIEW_NAME[view] + " view. " : "") + d;
+  }
+}
+function setView(v) {
+  view = v;
+  arch.querySelectorAll(".views button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === v)));
+  svg.querySelectorAll(".node").forEach(n => n.classList.toggle("off", !n.dataset.views.includes(v)));
+  svg.querySelectorAll(".edge").forEach(e => {
+    const label = JSON.parse(e.dataset.labels)[v];
+    e.classList.toggle("hidden", !label);
+    if (!label) return;
+    e.querySelector("text").textContent = label;
+    const w = label.length * 6.6 + 16, rect = e.querySelector("rect");
+    rect.setAttribute("x", String(+e.dataset.lx - w / 2));
+    rect.setAttribute("width", String(w));
+  });
+  select(null);
+}
+arch.querySelectorAll(".views button").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+svg.querySelectorAll(".node").forEach(n => {
+  const go = () => select(current === n.dataset.id ? null : n.dataset.id);
+  n.addEventListener("click", go);
+  n.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+});
+acard.querySelector("button").addEventListener("click", () => select(null));
+addEventListener("keydown", e => { if (e.key === "Escape" && current) select(null); });
+setView("c");
+}
+</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>@media(max-width:600px){.doc table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;font-weight:600;color:var(--muted)}.stack td:empty{display:none}}</style>
+</body>
+</html>

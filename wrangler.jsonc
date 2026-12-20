@@ -1,0 +1,7 @@
+// The Diligence Live beta website: a static site served by a Cloudflare Worker.
+// Deployed by .github/workflows/deploy-website.yml on every push to the `website` branch.
+{
+  "name": "diligence-live",
+  "compatibility_date": "2025-01-01",
+  "assets": { "directory": "./public" }
+}
